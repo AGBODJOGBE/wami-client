@@ -2,17 +2,18 @@
 
 « Trouvez où sortir. WAMI vous y emmène. » Code Flutter de l'app client, construit à partir du prototype et du cahier des charges (document « WAMI — Cahier des charges »).
 
-Cette livraison contient les **lots 0 et 1** :
+L'app contient tous les écrans du prototype (46), répartis en 8 lots :
 
-- **Lot 0, le socle :**
-  - thème clair, sombre ou automatique ;
-  - couche adaptative iOS/Android ;
-  - navigation à 4 onglets avec le bouton Bouger ;
-  - réseau, session, galerie des composants.
-- **Lot 1, les premiers pas :**
-  - intro animée ;
-  - Bienvenue, Code SMS, Dernière étape, Envies, Localisation ;
-  - mode sans compte (RG-61) et utilisateur déjà inscrit (RG-62).
+| Lot | Contenu |
+|---|---|
+| 0 | Socle : thème clair, sombre ou automatique ; couche adaptative iOS/Android ; navigation à 4 onglets et bouton Bouger ; session ; galerie des composants |
+| 1 | Premiers pas : intro animée, Bienvenue, Code SMS, Dernière étape, Envies, Localisation, mode sans compte (RG-61), utilisateur déjà inscrit (RG-62) |
+| 2 | Découvrir : fil, stories, plein écran façon story, publication et commentaires, fiche lieu (affluence par heure), événement et achat de pass |
+| 3 | Carte vivante (affluence maintenant, à 20 h, à 22 h), recherche, notifications, proposer un lieu |
+| 4 | Bouger : Y aller, recherche du chauffeur, course en direct, arrivée et prix divisé entre présents, partage, sortie planifiée, sortie de groupe, invitation, paiement Mobile Money |
+| 5 | Bus Bénin (recherche, place, paiement, billet, bus en direct), livraison (colis en ville, de ville à ville, restaurant, suivi), hébergement (hôtels, appartements) |
+| 6 | Communauté : mon profil, profil d'un autre, établissement, messages et demandes, conversation, signalement anonyme |
+| 7 | Compte : mes sorties, pass d'événement (code QR, transfert), portefeuille et points, vérification du profil, réglages complets |
 
 ## Démarrer
 
@@ -29,6 +30,7 @@ Le serveur simulé permet de tester tout le parcours :
 | Numéro déjà inscrit (RG-62, va directement à Découvrir) | un numéro qui finit par `00` |
 | Numéro suspendu | un numéro qui finit par `99` |
 | Trop d'essais | 5 codes faux de suite |
+| Paiement Mobile Money refusé | un numéro de paiement qui finit par `13` |
 
 Pour brancher la vraie API :
 
@@ -82,6 +84,19 @@ lib/
 ```
 
 Chaque fonctionnalité suit la Clean Architecture : `domain` → `data` → `presentation` (Cubits).
+
+## Données de démonstration
+
+Toutes les sources de données passent par des interfaces (`domain`). Pour l'instant, elles ont des implémentations simulées (`data/fake_*`), enregistrées dans `lib/app/di.dart`.
+
+Brancher l'API consiste à écrire, pour chaque interface, une implémentation distante qui suit les routes de la section 12 du cahier des charges. Les écrans ne changent pas.
+
+- **Lieux et événements :** ils sont réels (Fidjrossè, Ganvié, Dantokpa, Place de l'Amazone, WeLovEya 2026, Vodun Days 2027). En revanche, **les prix des pass sont fictifs** tant que les organisateurs n'ont pas confirmé (à valider).
+- **Données fictives :** compagnies de bus (« Compagnie A, B, C »), hôtels, restaurants, chauffeurs, conversations.
+- **Ce qui est dessiné en attendant mieux :**
+  - les cartes sont des cartes stylisées, en attendant le fournisseur de cartes (à valider) ;
+  - les codes QR sont des codes de démonstration, en attendant un vrai encodeur ;
+  - l'appareil photo et la galerie sont simulés, en attendant le paquet de sélection d'images (à valider).
 
 ## Stores et permissions
 

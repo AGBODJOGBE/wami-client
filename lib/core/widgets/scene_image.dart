@@ -3,7 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 /// Illustrations du prototype en attendant les vraies photos des lieux
 /// (qui viendront de l'API, avec crédits).
-enum Scene { beach, lagoon, stage, maquis, market, room }
+enum Scene { beach, lagoon, stage, maquis, market, room, room2, room3 }
 
 class SceneImage extends StatelessWidget {
   const SceneImage(this.scene, {super.key, this.alignment = Alignment.center});

@@ -2,12 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../core/adaptive/dialogs.dart';
 import '../core/adaptive/tab_shell.dart';
 import '../core/session/session_cubit.dart';
 import '../core/storage/key_value_store.dart';
 import '../features/dev_gallery/presentation/gallery_page.dart';
-import '../features/discover/presentation/discover_page.dart';
+import '../features/discover/discover_routes.dart';
+import '../features/explore/explore_routes.dart';
+import '../features/mobility/mobility_routes.dart';
+import '../features/account/account_routes.dart';
+import '../features/bus/bus_routes.dart';
+import '../features/community/community_routes.dart';
+import '../features/delivery/delivery_routes.dart';
+import '../features/lodging/lodging_routes.dart';
 import '../features/onboarding/presentation/code/code_cubit.dart';
 import '../features/onboarding/presentation/code/code_page.dart';
 import '../features/onboarding/presentation/consent/consent_cubit.dart';
@@ -39,21 +45,6 @@ CustomTransitionPage<void> _fade(GoRouterState state, Widget child) => CustomTra
       transitionDuration: const Duration(milliseconds: 400),
       transitionsBuilder: (context, a, _, child) => FadeTransition(opacity: a, child: child),
     );
-
-Future<void> _openMove(BuildContext context) async {
-  final choice = await showWamiActionSheet<String>(
-    context,
-    title: 'Où allez-vous ?',
-    actions: const [
-      WamiDialogAction(label: 'Course', value: 'lot 4', isDefault: true),
-      WamiDialogAction(label: 'Sortie planifiée', value: 'lot 4'),
-      WamiDialogAction(label: 'Bus Bénin', value: 'lot 5'),
-      WamiDialogAction(label: 'Livraison', value: 'lot 5'),
-      WamiDialogAction(label: 'Hébergement', value: 'lot 5'),
-    ],
-  );
-  if (choice != null && context.mounted) showWamiToast(context, 'Arrive au $choice.');
-}
 
 GoRouter buildRouter({String? initialLocation}) {
   return GoRouter(
@@ -112,13 +103,21 @@ GoRouter buildRouter({String? initialLocation}) {
       ),
       GoRoute(path: '/reglages', builder: (context, state) => const SettingsPage()),
       GoRoute(path: '/galerie', builder: (context, state) => const GalleryPage()),
+      ...discoverRoutes(),
+      ...exploreRoutes(),
+      ...mobilityRoutes(),
+      ...busRoutes(),
+      ...deliveryRoutes(),
+      ...lodgingRoutes(),
+      ...communityRoutes(),
+      ...accountRoutes(),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => WamiTabShell(shell: shell, onMove: () => _openMove(context)),
+        builder: (context, state, shell) => WamiTabShell(shell: shell, onMove: () => context.push('/bouger')),
         branches: [
-          StatefulShellBranch(routes: [GoRoute(path: '/decouvrir', builder: (context, state) => const DiscoverPage())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/carte', builder: (context, state) => const ComingSoonTab(title: 'Carte', lot: 'lot 3'))]),
-          StatefulShellBranch(routes: [GoRoute(path: '/sorties', builder: (context, state) => const ComingSoonTab(title: 'Mes sorties', lot: 'lot 7'))]),
-          StatefulShellBranch(routes: [GoRoute(path: '/profil', builder: (context, state) => const ProfilePreviewTab())]),
+          StatefulShellBranch(routes: [discoverTabRoute()]),
+          StatefulShellBranch(routes: [mapTabRoute()]),
+          StatefulShellBranch(routes: [outingsTabRoute()]),
+          StatefulShellBranch(routes: [profileTabRoute()]),
         ],
       ),
     ],
