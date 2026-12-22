@@ -1,0 +1,19 @@
+<!-- À fusionner dans ios/Runner/Info.plist (script tool/setup.sh). -->
+<key>CFBundleDisplayName</key>
+<string>WAMI</string>
+<key>CFBundleDevelopmentRegion</key>
+<string>fr</string>
+<key>CFBundleLocalizations</key>
+<array><string>fr</string></array>
+
+<!-- Position pendant l'utilisation seulement : pas de clé "Always". -->
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>WAMI utilise votre position pour vous montrer les sorties autour de vous et pour que le chauffeur vous trouve. Elle n’est jamais affichée sur vos publications.</string>
+
+<!-- Portrait uniquement sur iPhone. -->
+<key>UISupportedInterfaceOrientations</key>
+<array><string>UIInterfaceOrientationPortrait</string></array>
+<key>UIStatusBarStyle</key>
+<string>UIStatusBarStyleDefault</string>
+<key>UIViewControllerBasedStatusBarAppearance</key>
+<true/>

@@ -1,0 +1,53 @@
+name: wami_client
+description: WAMI — trouvez où sortir, WAMI vous y emmène. Application client (iOS et Android).
+publish_to: "none"
+version: 0.2.0+1
+
+environment:
+  sdk: ">=3.8.0 <4.0.0"
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # État (couche présentation)
+  flutter_bloc: ^8.1.6
+  equatable: ^2.0.5
+  # Injection de dépendances
+  get_it: ^8.0.2
+  # Navigation (onglets avec historique propre : StatefulShellRoute)
+  go_router: ^14.6.2
+  # Réseau (prêt pour l'API réelle, section 12 du cahier des charges)
+  dio: ^5.7.0
+  # Illustrations et logo
+  flutter_svg: ^2.0.16
+  # Préférences légères (thème, intro vue, ville choisie)
+  shared_preferences: ^2.3.3
+  # Jeton de session (Keychain iOS, Keystore Android)
+  flutter_secure_storage: ^9.2.2
+  # Position pendant l'utilisation seulement (jamais en arrière-plan dans l'app client)
+  geolocator: ^13.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  bloc_test: ^9.1.7
+  mocktail: ^1.0.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/scenes/
+    - assets/logos/
+  fonts:
+    # Titres uniquement. Le texte courant utilise la police du système
+    # (SF Pro sur iPhone, Roboto sur Android).
+    - family: Unbounded
+      fonts:
+        - asset: assets/fonts/Unbounded-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Unbounded-ExtraBold.ttf
+          weight: 800
