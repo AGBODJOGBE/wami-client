@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Symbole WAMI (assets/logos/symbole-orange.svg) pour l'écran de démarrage.
+     Toile de 288 dp : Android 12+ n'affiche que le disque central de 192 dp,
+     le W est donc réduit (×0,8) et centré pour y tenir en entier. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:scaleX="0.8"
+        android:scaleY="0.8"
+        android:translateX="60.4"
+        android:translateY="82.8">
+        <path
+            android:pathData="M26,36 L62,126 L100,62 L138,126 L174,36"
+            android:strokeColor="#F25C05"
+            android:strokeWidth="26"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#14213D"
+            android:pathData="M20,36 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" />
+        <path
+            android:fillColor="#14213D"
+            android:pathData="M152,36 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0" />
+    </group>
+</vector>
