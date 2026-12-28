@@ -146,15 +146,15 @@ class _RedoOutingPageState extends State<RedoOutingPage> {
           const SizedBox(height: 20),
           const SectionTitle('Quand'),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final (label, when) in whenChoices)
+            for (final (label, date) in whenChoices)
               ChoiceChip(
                 label: Text(label),
-                selected: _when == when && !custom,
+                selected: _when == date && !custom,
                 showCheckmark: false,
-                onSelected: (_) => setState(() => _when = when),
+                onSelected: (_) => setState(() => _when = date),
                 shape: const StadiumBorder(),
                 selectedColor: WamiColors.nuit,
-                labelStyle: TextStyle(fontWeight: FontWeight.w700, color: _when == when && !custom ? Colors.white : c.ink),
+                labelStyle: TextStyle(fontWeight: FontWeight.w700, color: _when == date && !custom ? Colors.white : c.ink),
               ),
             ChoiceChip(
               avatar: WamiIcon(WamiIcons.cal, size: 16, color: custom ? Colors.white : c.ink),
