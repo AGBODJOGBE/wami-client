@@ -26,6 +26,7 @@ class WamiLargeTitlePage extends StatelessWidget {
     this.onRefresh,
     this.controller,
     this.bottomInset = 24,
+    this.header,
   });
 
   final String title;
@@ -38,12 +39,16 @@ class WamiLargeTitlePage extends StatelessWidget {
   final ScrollController? controller;
   final double bottomInset;
 
+  /// En-tête sur mesure (un sliver) à la place de la barre standard ;
+  /// `subtitle` et `actions` sont alors ignorés.
+  final Widget? header;
+
   @override
   Widget build(BuildContext context) {
     final c = context.wami;
     final cupertino = context.isCupertino;
 
-    final bar = cupertino
+    final bar = header ?? (cupertino
         ? CupertinoSliverNavigationBar(
             largeTitle: Text(title),
             backgroundColor: c.glass,
@@ -63,12 +68,12 @@ class WamiLargeTitlePage extends StatelessWidget {
             surfaceTintColor: WamiColors.orange,
             scrolledUnderElevation: 3,
             actions: [for (final a in actions) WamiRoundButton(action: a), const SizedBox(width: 4)],
-          );
+          ));
 
     final content = <Widget>[
       bar,
       if (cupertino && onRefresh != null) CupertinoSliverRefreshControl(onRefresh: onRefresh),
-      if (subtitle != null)
+      if (subtitle != null && header == null)
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),

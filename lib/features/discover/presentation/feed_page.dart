@@ -15,6 +15,7 @@ import '../../../shared/data/fake_catalog.dart';
 import '../../../shared/domain/entities.dart';
 import 'feed_cubit.dart';
 import 'go_to_place.dart';
+import 'widgets/sky_header.dart';
 import 'widgets/ticket_post_card.dart';
 
 /// 2.1 Fil (accueil v4). Fixe : grand titre « Cotonou » et onglets en pilules.
@@ -34,15 +35,22 @@ class FeedPage extends StatelessWidget {
           backgroundColor: c.bg,
           body: WamiLargeTitlePage(
             title: 'Cotonou',
-            subtitle: GestureDetector(
-              onTap: () => context.push('/recherche'),
-              child: const Row(mainAxisSize: MainAxisSize.min, children: [Text('Haie Vive · ce soir'), SizedBox(width: 4), Icon(Icons.expand_more, size: 18)]),
+            header: SliverPersistentHeader(
+              pinned: true,
+              delegate: FeedSkyHeader(
+                topPadding: MediaQuery.paddingOf(context).top,
+                phase: skyPhaseAt(DateTime.now()),
+                title: 'Cotonou',
+                place: 'Haie Vive',
+                liveCount: s.pulse.length,
+                onPlaceTap: () => context.push('/recherche'),
+                actions: [
+                  WamiBarAction(icon: WamiIcons.search, label: 'Rechercher', onTap: () => context.push('/recherche')),
+                  WamiBarAction(icon: WamiIcons.bell, label: 'Notifications, nouvelles', badge: true, onTap: () => context.push('/notifications')),
+                  WamiBarAction(icon: WamiIcons.send, label: 'Messages', onTap: () => context.push('/messages')),
+                ],
+              ),
             ),
-            actions: [
-              WamiBarAction(icon: WamiIcons.search, label: 'Rechercher', onTap: () => context.push('/recherche')),
-              WamiBarAction(icon: WamiIcons.bell, label: 'Notifications, nouvelles', badge: true, onTap: () => context.push('/notifications')),
-              WamiBarAction(icon: WamiIcons.send, label: 'Messages', onTap: () => context.push('/messages')),
-            ],
             onRefresh: cubit.load,
             bottomInset: 120,
             pinned: _TabPills(selected: s.tab, onSelect: cubit.setTab),
