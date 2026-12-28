@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/adaptive/bar_action.dart';
 import '../../../core/adaptive/segmented.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/scene_image.dart';
+import '../../../core/widgets/wami_icon.dart';
 import '../../../core/widgets/wami_page.dart';
 import '../domain/lodging.dart';
 
-/// 5.9 Hébergement : hôtels (à la nuit) et appartements (au mois).
+/// 9.1 Hébergement : hôtels (à la nuit) et appartements (au mois), en liste
+/// ou sur la carte (9.2).
 class LodgingPage extends StatefulWidget {
   const LodgingPage({super.key});
 
@@ -41,6 +44,13 @@ class _LodgingPageState extends State<LodgingPage> {
     final stays = _stays;
     return WamiPage(
       title: 'Hébergement',
+      actions: [
+        WamiBarAction(
+          icon: WamiIcons.map,
+          label: 'Voir sur la carte',
+          onTap: () => context.push('/hebergement/carte?type=${_kind == StayKind.hotel ? 'hotel' : 'appartement'}'),
+        ),
+      ],
       body: ListView(
         children: [
           const SizedBox(height: 8),

@@ -60,7 +60,7 @@ class _LodgingDetailPageState extends State<LodgingDetailPage> {
         PaymentLine('$_nights nuit${_nights > 1 ? 's' : ''} · ${Fmt.day(_arrival)}', s.pricePerNight * _nights),
         if (_ride) PaymentLine('Course depuis la gare', s.stationRide),
       ],
-      successRoute: '/activites',
+      successRoute: '/reservation/${s.id}?du=${_arrival.millisecondsSinceEpoch}&nuits=$_nights',
       successMessage: 'Réservation confirmée',
     ));
   }

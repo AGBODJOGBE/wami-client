@@ -81,7 +81,7 @@ class FakeMobilityRepository implements MobilityRepository {
       meetingPoint: 'Carrefour Vèdoko, devant la pharmacie',
       going: const [Demo.kevin, Demo.sena],
       pending: const [Demo.me, Demo.joel],
-      estimate: 2600,
+      estimate: 3900,
       vehicle: Vehicle.car,
     ));
   }

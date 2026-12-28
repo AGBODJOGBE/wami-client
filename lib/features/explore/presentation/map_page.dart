@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 import '../../../core/adaptive/glass.dart';
 import '../../../core/adaptive/segmented.dart';
 import '../../../core/theme/theme_context.dart';
+import '../../../core/theme/wami_colors.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/widgets/city_map.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/crowd_bars.dart';
 import '../../../core/widgets/scene_image.dart';
 import '../../../core/widgets/wami_icon.dart';
 import '../../../shared/data/fake_catalog.dart';
@@ -14,8 +16,9 @@ import '../../../shared/domain/entities.dart';
 import '../../discover/presentation/go_to_place.dart';
 import '../../discover/presentation/widgets/go_button.dart';
 
-/// 3.1 Carte vivante : lieux autour de soi, halo d'affluence selon l'heure
-/// choisie (maintenant, 20 h, 22 h), fiche courte du lieu sélectionné.
+/// 3.1 Lieux autour de toi (onglet Lieux) : carte vivante, halo d'affluence
+/// selon l'heure choisie (maintenant, 20 h, 22 h), fiche courte du lieu
+/// sélectionné au-dessus de la barre d'onglets.
 class MapPage extends StatefulWidget {
   const MapPage({super.key});
 
@@ -45,7 +48,9 @@ class _MapPageState extends State<MapPage> {
   Widget build(BuildContext context) {
     final c = context.wami;
     final top = MediaQuery.paddingOf(context).top;
-    final bottomPad = MediaQuery.paddingOf(context).bottom;
+    // La barre d'onglets flotte au-dessus du contenu : la fiche se pose juste au-dessus.
+    final bottomPad = MediaQuery.paddingOf(context).bottom + 86;
+    final friends = Demo.posts.where((x) => x.placeId == _selected.id).map((x) => x.author.name.split(' ').first).toSet().toList();
     final crowd = _selected.crowdAt(_hour);
     return Scaffold(
       body: Stack(
@@ -80,9 +85,14 @@ class _MapPageState extends State<MapPage> {
                     borderRadius: BorderRadius.circular(26),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     child: Row(children: [
-                      WamiIcon(WamiIcons.search, size: 20, color: c.muted),
+                      WamiIcon(WamiIcons.search, size: 20, color: c.ink),
                       const SizedBox(width: 10),
-                      Text('Chercher un lieu, un événement…', style: TextStyle(color: c.muted, fontSize: 15.5)),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Chercher un lieu, un événement…', style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: 15)),
+                          Text('Autour de toi · ${_when == 0 ? 'maintenant' : 'vers $_when h'}', style: TextStyle(color: c.muted, fontSize: 12.5)),
+                        ]),
+                      ),
                     ]),
                   ),
                 ),
@@ -93,6 +103,18 @@ class _MapPageState extends State<MapPage> {
                     scrollDirection: Axis.horizontal,
                     clipBehavior: Clip.none,
                     children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ActionChip(
+                          avatar: const WamiIcon(WamiIcons.plus, size: 16, color: WamiColors.orange),
+                          label: const Text('Proposer un lieu'),
+                          shape: const StadiumBorder(),
+                          side: BorderSide.none,
+                          backgroundColor: WamiColors.accent.withValues(alpha: 0.16),
+                          labelStyle: TextStyle(fontWeight: FontWeight.w700, color: c.ink),
+                          onPressed: () => context.push('/proposer-lieu'),
+                        ),
+                      ),
                       for (final m in _moods)
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
@@ -141,9 +163,23 @@ class _MapPageState extends State<MapPage> {
                         Text(_selected.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.ink)),
                         Text('${_selected.kind.label} · ${_selected.entry ?? ''} · ${Fmt.minutes(_selected.minutes)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: c.muted)),
                         const SizedBox(height: 4),
+                        Row(children: [
+                          CrowdBars(level: _selected.crowdLevelAt(_hour)),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              '${crowd.label} ${_when == 0 ? 'maintenant' : 'vers $_when h'}',
+                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.ink),
+                            ),
+                          ),
+                        ]),
                         Text(
-                          '${crowd.label} ${_when == 0 ? 'maintenant' : 'vers ${_when}h'} · ${Fmt.thousands(_selected.visitedBy)} y sont allés',
-                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: crowdColor(crowd)),
+                          friends.isEmpty
+                              ? '${Fmt.thousands(_selected.visitedBy)} personnes y sont allées'
+                              : '${friends.take(2).join(' et ')}${friends.length > 2 ? ' et ${friends.length - 2} autres' : ''} y ${friends.length > 1 ? 'sont allés' : 'est allé'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 12.5, color: c.muted),
                         ),
                         const SizedBox(height: 8),
                         GoButton(price: _selected.rideFrom, onTap: () => goToPlace(context, _selected.id, returnTo: '/carte')),

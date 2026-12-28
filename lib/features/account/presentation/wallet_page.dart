@@ -11,10 +11,9 @@ import '../../../core/widgets/common.dart';
 import '../../../core/widgets/wami_field.dart';
 import '../../../core/widgets/wami_icon.dart';
 import '../../../core/widgets/wami_page.dart';
-import '../../../shared/domain/payment.dart';
 import '../../payment/data/payment_repository.dart';
 
-/// 7.3 Portefeuille : solde, recharge, points et récompenses, code promo,
+/// 10.2 Portefeuille : solde, recharge, points et récompenses, code promo,
 /// historique. Les points se branchent sur le programme existant (bonus
 /// chauffeurs, codes promo clients).
 class WalletPage extends StatefulWidget {
@@ -46,15 +45,7 @@ class _WalletPageState extends State<WalletPage> {
     super.dispose();
   }
 
-  Future<void> _topUp() async {
-    final amount = await showWamiActionSheet<int>(context, title: 'Recharger', actions: const [
-      WamiDialogAction(label: '2 000 F', value: 2000),
-      WamiDialogAction(label: '5 000 F', value: 5000, isDefault: true),
-      WamiDialogAction(label: '10 000 F', value: 10000),
-    ]);
-    if (amount == null || !mounted) return;
-    await context.push('/paiement', extra: PaymentRequest(title: 'Recharge du portefeuille', purpose: 'topup', lines: [PaymentLine('Recharge', amount)], successRoute: '/portefeuille', successMessage: 'Portefeuille rechargé'));
-  }
+  void _topUp() => context.push('/recharger');
 
   void _redeem(int cost, String label) {
     if (_points < cost) {

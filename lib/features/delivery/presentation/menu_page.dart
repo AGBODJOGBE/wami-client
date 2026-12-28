@@ -10,10 +10,10 @@ import '../../../core/widgets/common.dart';
 import '../../../core/widgets/photo_header_page.dart';
 import '../../../core/widgets/qty_stepper.dart';
 import '../../../core/widgets/wami_page.dart';
-import '../../../shared/domain/payment.dart';
 import '../domain/delivery.dart';
+import 'cart_page.dart';
 
-/// 5.7 Menu du restaurant : catégories, quantités, panier, commande.
+/// 7.2 Menu du lieu : catégories, quantités, puis le panier.
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key, required this.restaurantId});
   final String restaurantId;
@@ -40,17 +40,7 @@ class _MenuPageState extends State<MenuPage> {
   Future<void> _order(Restaurant r) async {
     if (!await requireAccount(context, returnTo: '/menu/${r.id}')) return;
     if (!mounted) return;
-    await context.push('/paiement', extra: PaymentRequest(
-      title: r.name,
-      purpose: 'delivery',
-      lines: [
-        for (final m in r.menu)
-          if ((_cart[m.id] ?? 0) > 0) PaymentLine('${_cart[m.id]} × ${m.name}', m.price * _cart[m.id]!),
-        PaymentLine('Livraison', r.fee),
-      ],
-      successRoute: '/livraison/suivi/cmd-${DateTime.now().millisecondsSinceEpoch}',
-      successMessage: 'Commande envoyée au restaurant',
-    ));
+    await context.push('/panier', extra: CartArgs(restaurant: r, quantities: Map.of(_cart)));
   }
 
   @override
@@ -90,7 +80,7 @@ class _MenuPageState extends State<MenuPage> {
                     Text(Fmt.fcfa(_subtotal(r) + r.fee), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: c.ink)),
                   ]),
                 ),
-                WamiButton(label: 'Commander', expand: false, onPressed: () => _order(r)),
+                WamiButton(label: 'Voir le panier', expand: false, onPressed: () => _order(r)),
               ]),
             ),
     );

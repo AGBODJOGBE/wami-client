@@ -29,6 +29,8 @@ dependencies:
   flutter_secure_storage: ^9.2.2
   # Position pendant l'utilisation seulement (jamais en arrière-plan dans l'app client)
   geolocator: ^13.0.2
+  # Appels (secours, chauffeur) : ouvre le composeur du téléphone
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:

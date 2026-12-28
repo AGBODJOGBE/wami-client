@@ -55,6 +55,7 @@ class SettingsPage extends StatelessWidget {
           ]),
           const _Section(title: 'Confidentialité', children: [
             _Toggle('Profil public', true),
+            _Toggle('Apparaître dans « Ils y sont allés » sur les pages des lieux', true),
             _Toggle('Les inconnus peuvent m’écrire (en demande)', true),
             _Toggle('Retrouver mes amis via mes contacts', false),
           ]),
@@ -63,7 +64,7 @@ class SettingsPage extends StatelessWidget {
             _Toggle('Photos en qualité réduite', false),
           ]),
           _Section(title: 'Aide', children: [
-            _Link('Centre d’aide', () => showWamiToast(context, 'Centre d’aide : bientôt disponible')),
+            _Link('Aide et sécurité', () => context.push('/aide')),
             _Link('Conditions d’utilisation', () => showWamiToast(context, 'Texte fourni par le juriste (à venir)')),
             _Link('Politique de confidentialité (APDP)', () => showWamiToast(context, 'Texte fourni par le juriste (à venir)')),
           ]),

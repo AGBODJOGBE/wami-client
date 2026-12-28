@@ -7,6 +7,7 @@ import '../../../core/adaptive/haptics.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/wami_colors.dart';
 import '../../../core/theme/wami_text.dart';
+import '../../../core/utils/phone.dart';
 import '../../../core/widgets/city_map.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/wami_icon.dart';
@@ -148,9 +149,10 @@ class _RidePageState extends State<RidePage> with SingleTickerProviderStateMixin
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(child: _Action(icon: WamiIcons.phone, label: 'Appeler', onTap: () => showWamiToast(context, 'Appel masqué vers le chauffeur'))),
+                    Expanded(child: _Action(icon: WamiIcons.phone, label: 'Appeler', onTap: () => callNumber(context, '+229 01 97 00 00 00'))),
                     Expanded(child: _Action(icon: WamiIcons.msg, label: 'Message', onTap: () => context.push('/messages/romuald'))),
-                    Expanded(child: _Action(icon: WamiIcons.share, label: 'Partager', onTap: () => showWamiToast(context, 'Trajet partagé avec vos proches'))),
+                    Expanded(child: _Action(icon: WamiIcons.share, label: 'Partager', onTap: () => showWamiToast(context, 'Trajet partagé avec tes contacts de confiance'))),
+                    Expanded(child: _Action(icon: WamiIcons.alert, label: 'Urgence', onTap: () => context.push('/aide'))),
                     Expanded(
                       child: _Action(
                         icon: WamiIcons.x,
@@ -192,7 +194,7 @@ class _Action extends StatelessWidget {
         child: Column(children: [
           WamiIcon(icon, size: 22, color: c.ink),
           const SizedBox(height: 4),
-          Text(label, style: TextStyle(fontSize: 12, color: c.ink)),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: c.ink)),
         ]),
       ),
     );

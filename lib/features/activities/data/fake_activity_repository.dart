@@ -65,6 +65,17 @@ class FakeActivityRepository implements ActivityRepository {
         route: '/billet/${event.id}',
       ),
       const Activity(
+        id: 'g2',
+        kind: ActivityKind.group,
+        status: ActivityStatus.upcoming,
+        reference: 'Sortie à Ganvié',
+        subtitle: 'Avec Kevin et Sena · sam. 8 h 30',
+        from: ('Rendez-vous', 'Carrefour Vèdoko'),
+        to: ('Ta part', '≈ 1 300 F'),
+        step: 0,
+        route: '/rendez-vous/g2',
+      ),
+      const Activity(
         id: 'R-1182',
         kind: ActivityKind.stay,
         status: ActivityStatus.upcoming,
@@ -73,7 +84,7 @@ class FakeActivityRepository implements ActivityRepository {
         from: ('Arrivée', '12 janv. dès 14 h'),
         to: ('Départ', '14 janv. avant 11 h'),
         step: 0,
-        route: '/hebergement/h1',
+        route: '/reservation/h1?nuits=2',
       ),
       const Activity(
         id: 'K-5530',

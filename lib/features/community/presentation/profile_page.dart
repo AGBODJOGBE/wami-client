@@ -19,8 +19,8 @@ import '../../../shared/data/fake_catalog.dart';
 import '../../../shared/domain/catalog_repository.dart';
 import '../../../shared/domain/entities.dart';
 
-/// 6.1 Mon profil : identité, chiffres, publications, envies, lieux visités.
-/// Sans compte : invitation à se connecter (RG-61).
+/// 10.4 Moi (onglet) : identité, chiffres, badges de sortie, sorties, envies,
+/// lieux visités. Sans compte : invitation à se connecter (RG-61).
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 
@@ -49,8 +49,11 @@ class _ProfilePageState extends State<ProfilePage> {
     return Scaffold(
       backgroundColor: c.bg,
       body: WamiLargeTitlePage(
-        title: session.isSignedIn ? '@${me.handle}' : 'Profil',
+        title: 'Moi',
+        subtitle: session.isSignedIn ? Text('@${me.handle} · Cotonou') : null,
+        bottomInset: 120,
         actions: [
+          WamiBarAction(icon: WamiIcons.wallet, label: 'Portefeuille', onTap: () => context.push('/portefeuille')),
           WamiBarAction(icon: dark ? WamiIcons.sun : WamiIcons.moon, label: dark ? 'Passer en mode clair' : 'Passer en mode sombre', onTap: () => context.read<ThemeCubit>().toggle()),
           WamiBarAction(icon: WamiIcons.gear, label: 'Réglages', onTap: () => context.push('/reglages')),
         ],
@@ -58,7 +61,7 @@ class _ProfilePageState extends State<ProfilePage> {
           if (!session.isSignedIn)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: EmptyState(text: 'Connectez-vous pour publier vos sorties, suivre vos amis et retrouver vos billets.', action: 'Se connecter', onAction: () => context.push('/connexion', extra: '/profil')),
+              child: EmptyState(text: 'Connecte-toi pour publier tes sorties, suivre tes amis et retrouver tes billets.', action: 'Se connecter', onAction: () => context.push('/connexion', extra: '/profil')),
             )
           else ...[
             SliverPadding(
@@ -74,12 +77,21 @@ class _ProfilePageState extends State<ProfilePage> {
                         const SizedBox(width: 6),
                         const WamiIcon(WamiIcons.verified, size: 18, color: WamiColors.orange, semanticLabel: 'Profil vérifié'),
                       ]),
-                      Text('Toujours partante pour un maquis ou une plage. Cotonou.', style: TextStyle(color: c.muted)),
+                      Text('Plage le samedi, maquis le vendredi, Ganvié quand il fait beau.', style: TextStyle(color: c.muted)),
                     ]),
                   ),
                 ]),
                 const SizedBox(height: 16),
-                Row(children: const [_Stat('34', 'sorties'), _Stat('412', 'abonnés'), _Stat('188', 'abonnements')]),
+                Row(children: const [_Stat('23', 'sorties'), _Stat('41', 'lieux'), _Stat('312', 'abonnés')]),
+                const SizedBox(height: 14),
+                // Badges de sortie : gagnés par les visites confirmées par une course (RG-05).
+                Row(children: const [
+                  _Badge(WamiIcons.pin, 'Exploratrice', '41 lieux'),
+                  SizedBox(width: 8),
+                  _Badge(WamiIcons.ticket, 'Fan de live', '12 concerts'),
+                  SizedBox(width: 8),
+                  _Badge(WamiIcons.users, 'Organisatrice', '8 sorties'),
+                ]),
                 const SizedBox(height: 14),
                 Row(children: [
                   Expanded(
@@ -91,15 +103,16 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: FilledButton(
-                      onPressed: () => context.push('/portefeuille'),
-                      style: FilledButton.styleFrom(backgroundColor: WamiColors.accent, foregroundColor: WamiColors.nuit, shape: const StadiumBorder(), minimumSize: const Size(0, 44)),
-                      child: const Text('320 points', style: TextStyle(fontWeight: FontWeight.w700)),
+                    child: FilledButton.icon(
+                      onPressed: () => context.push('/messages'),
+                      icon: const WamiIcon(WamiIcons.share, size: 16, color: Colors.white),
+                      label: const Text('Partager mon profil', style: TextStyle(fontWeight: FontWeight.w700)),
+                      style: FilledButton.styleFrom(backgroundColor: WamiColors.nuit, foregroundColor: Colors.white, shape: const StadiumBorder(), minimumSize: const Size(0, 44)),
                     ),
                   ),
                 ]),
                 const SizedBox(height: 16),
-                WamiSegmented<String>(values: const ['posts', 'wishes', 'places'], labels: const ['Publications', 'Envies', 'Lieux visités'], selected: _tab, onChanged: (v) => setState(() => _tab = v)),
+                WamiSegmented<String>(values: const ['posts', 'wishes', 'places'], labels: const ['Sorties', 'Envies', 'Lieux'], selected: _tab, onChanged: (v) => setState(() => _tab = v)),
                 const SizedBox(height: 12),
               ]),
             ),
@@ -121,7 +134,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       child: Row(children: [
                         AvatarStack([me, Demo.kevin]),
                         const SizedBox(width: 10),
-                        Expanded(child: Text('Kevin a la même envie que vous : Ganvié', style: TextStyle(color: c.ink, fontWeight: FontWeight.w600))),
+                        Expanded(child: Text('Kevin a la même envie que toi : Ganvié', style: TextStyle(color: c.ink, fontWeight: FontWeight.w600))),
                       ]),
                     ),
                   for (final pl in Demo.places.take(_tab == 'wishes' ? 2 : 4))
@@ -154,6 +167,39 @@ class _Stat extends StatelessWidget {
         Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: c.ink)),
         Text(label, style: TextStyle(fontSize: 12.5, color: c.muted)),
       ]),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge(this.icon, this.title, this.sub);
+  final String icon;
+  final String title;
+  final String sub;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.wami;
+    return Expanded(
+      child: Semantics(
+        label: 'Badge $title, $sub',
+        excludeSemantics: true,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+          decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: c.line, width: 0.5)),
+          child: Column(children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: WamiColors.accent.withValues(alpha: 0.16), shape: BoxShape.circle),
+              child: Center(child: WamiIcon(icon, size: 20, color: WamiColors.orange)),
+            ),
+            const SizedBox(height: 6),
+            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.ink)),
+            Text(sub, style: TextStyle(fontSize: 11.5, color: c.muted)),
+          ]),
+        ),
+      ),
     );
   }
 }

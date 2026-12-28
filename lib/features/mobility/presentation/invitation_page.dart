@@ -90,7 +90,7 @@ class _InvitationPageState extends State<InvitationPage> {
               child: Row(children: [
                 WamiIcon(_answer! ? WamiIcons.check : WamiIcons.x, color: _answer! ? const Color(0xFF2E9E6A) : WamiColors.orange),
                 const SizedBox(width: 10),
-                Expanded(child: Text(_answer! ? 'Vous êtes inscrit. Rendez-vous au point de rencontre.' : 'Réponse envoyée. Kevin est prévenu.', style: TextStyle(color: c.ink))),
+                Expanded(child: Text(_answer! ? 'Vous êtes inscrit. Rendez-vous au point de rencontre.' : 'Réponse envoyée. ${i.organizer.name.split(' ').first} est prévenu.', style: TextStyle(color: c.ink))),
               ]),
             ),
           ],
@@ -98,9 +98,15 @@ class _InvitationPageState extends State<InvitationPage> {
         ],
       ),
       bottom: _answer != null
-          ? WamiButton.secondary(label: 'Ouvrir la discussion du groupe', onPressed: () => context.push('/messages/kevin'))
+          ? (_answer!
+              ? Row(children: [
+                  Expanded(child: WamiButton.secondary(label: 'Discussion', onPressed: () => context.push('/messages/${i.organizer.id}'))),
+                  const SizedBox(width: 10),
+                  Expanded(child: WamiButton(label: 'Point de rendez-vous', onPressed: () => context.push('/rendez-vous/${i.id}'))),
+                ])
+              : WamiButton.secondary(label: 'Retour au fil', onPressed: () => context.go('/fil')))
           : Row(children: [
-              Expanded(child: WamiButton.secondary(label: 'Je ne peux pas', onPressed: _busy ? null : () => _respond(false))),
+              Expanded(child: WamiButton.secondary(label: 'Refuser', onPressed: _busy ? null : () => _respond(false))),
               const SizedBox(width: 10),
               Expanded(child: WamiButton(label: 'Je viens', loading: _busy, onPressed: () => _respond(true))),
             ]),

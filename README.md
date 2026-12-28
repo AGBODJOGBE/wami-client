@@ -18,6 +18,20 @@ La barre du bas flotte au-dessus du contenu, sur les cinq racines :
 
 La page d'un lieu est le pivot des services : elle n'affiche que les actions possibles pour ce lieu (y aller, se faire livrer, billet, réserver, à plusieurs ; RG-67). Une publication d'ami se refait en deux touches (`/refaire/:postId`, RG-65).
 
+Écrans ajoutés avec la v4 :
+
+| Parcours | Écran | Adresse |
+|---|---|---|
+| 5 · Sortie de groupe | Point de rendez-vous | `/rendez-vous/:id` |
+| 5 · Sortie de groupe | Partage des frais à l'arrivée | `/partage-frais/:id` |
+| 7 · Repas | Panier (adresse, heure, code promo) | `/panier` |
+| 9 · Hébergement | Résultats sur la carte | `/hebergement/carte` |
+| 9 · Hébergement | Réservation confirmée, puis comment y aller | `/reservation/:stayId` |
+| 10 · Compte | Recharger le portefeuille | `/recharger` |
+| 10 · Compte | Aide et sécurité (117, 118, 112, contacts de confiance, signalement) | `/aide` |
+
+Les appels (secours, chauffeur) ouvrent le composeur du téléphone avec `url_launcher` ; l'utilisateur lance l'appel lui-même.
+
 Les anciennes adresses de la v2 (`/decouvrir`, `/sorties`, `/bouger`) redirigent vers les nouvelles, pour les liens et notifications déjà envoyés.
 
 ## Lots
