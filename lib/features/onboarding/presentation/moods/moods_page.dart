@@ -12,7 +12,7 @@ import '../../../../core/widgets/wami_icon.dart';
 import '../../domain/entities/onboarding_entities.dart';
 import 'moods_cubit.dart';
 
-/// 1.4 Envies : au moins 3 parmi 12. Le fil Découvrir s'adapte.
+/// 1.4 Envies : au moins 3 parmi 12. Le Fil s'adapte.
 class MoodsPage extends StatelessWidget {
   const MoodsPage({super.key});
 
@@ -39,7 +39,7 @@ class MoodsPage extends StatelessWidget {
                         children: [
                           Text('Qu’est-ce qui vous fait sortir ?', style: WamiText.brandTitle.copyWith(color: c.ink)),
                           const SizedBox(height: 8),
-                          Text('Choisissez au moins 3 envies. Votre fil Découvrir s’adapte.', style: WamiText.callout.copyWith(color: c.muted)),
+                          Text('Choisissez au moins 3 envies. Votre Fil s’adapte.', style: WamiText.callout.copyWith(color: c.muted)),
                           const SizedBox(height: 18),
                           GridView.count(
                             crossAxisCount: 2,

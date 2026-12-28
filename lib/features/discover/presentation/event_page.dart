@@ -48,7 +48,7 @@ class _EventPageState extends State<EventPage> {
       title: e.name,
       lines: lines,
       successRoute: '/billet/${e.id}',
-      successMessage: 'Vos pass sont dans Mes sorties',
+      successMessage: 'Tes pass sont dans Mes activités',
     ));
   }
 

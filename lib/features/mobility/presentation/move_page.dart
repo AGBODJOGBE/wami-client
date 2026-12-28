@@ -12,7 +12,8 @@ import '../../../core/widgets/wami_page.dart';
 import '../../../shared/data/fake_catalog.dart';
 import '../../discover/presentation/go_to_place.dart';
 
-/// 4.1 Bouger : tous les déplacements depuis le bouton orange.
+/// 5.4 Partir (bouton central de la barre) : « Où vas-tu ? », puis les six
+/// façons de partir. Les lieux récents mènent directement à « Y aller ».
 class MovePage extends StatelessWidget {
   const MovePage({super.key});
 
@@ -20,15 +21,15 @@ class MovePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.wami;
     final modes = [
-      (WamiIcons.moto, 'Course', 'Maintenant', () => context.push('/recherche')),
-      (WamiIcons.cal, 'Sortie planifiée', 'Plus tard', () => context.push('/sortie')),
-      (WamiIcons.users, 'Sortie de groupe', 'Prix divisé', () => context.push('/groupe')),
-      (WamiIcons.bus, 'Bus Bénin', 'Ville à ville', () => context.push('/bus')),
-      (WamiIcons.box, 'Livraison', 'Colis, repas', () => context.push('/livraison')),
-      (WamiIcons.bed, 'Hébergement', 'Hôtels, apparts', () => context.push('/hebergement')),
+      (WamiIcons.moto, 'En ville', 'Moto, auto', () => context.push('/recherche')),
+      (WamiIcons.bus, 'Entre villes', 'Bus Bénin', () => context.push('/bus')),
+      (WamiIcons.box, 'Colis', 'En ville, ville à ville', () => context.push('/livraison')),
+      (WamiIcons.food, 'Repas', 'Maquis, restaurants', () => context.push('/livraison?mode=repas')),
+      (WamiIcons.bed, 'Logement', 'Hôtels, apparts', () => context.push('/hebergement')),
+      (WamiIcons.users, 'En groupe', 'Prix divisé', () => context.push('/groupe')),
     ];
     return WamiPage(
-      title: 'Bouger',
+      title: 'Partir',
       close: true,
       body: ListView(
         children: [
@@ -42,10 +43,16 @@ class MovePage extends StatelessWidget {
               child: Row(children: [
                 const WamiIcon(WamiIcons.pin, color: WamiColors.orange),
                 const SizedBox(width: 10),
-                Text('Où allez-vous ?', style: WamiText.headline.copyWith(color: c.muted)),
+                Text('Où vas-tu ?', style: WamiText.headline.copyWith(color: c.muted)),
               ]),
             ),
           ),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            ActionChip(avatar: const WamiIcon(WamiIcons.clock, size: 16), label: const Text('Plus tard'), shape: const StadiumBorder(), onPressed: () => context.push('/sortie')),
+            ActionChip(avatar: const WamiIcon(WamiIcons.home, size: 16), label: const Text('Maison'), shape: const StadiumBorder(), onPressed: () => context.push('/recherche')),
+            ActionChip(avatar: const WamiIcon(WamiIcons.work, size: 16), label: const Text('Travail'), shape: const StadiumBorder(), onPressed: () => context.push('/recherche')),
+          ]),
           const SizedBox(height: 16),
           GridView.count(
             crossAxisCount: 3,
@@ -85,7 +92,7 @@ class MovePage extends StatelessWidget {
               title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
               subtitle: Text('${p.area} · ${Fmt.minutes(p.minutes)}'),
               trailing: Text(Fmt.fcfa(p.rideFrom), style: TextStyle(color: c.tint, fontWeight: FontWeight.w700)),
-              onTap: () => goToPlace(context, p.id, returnTo: '/bouger'),
+              onTap: () => goToPlace(context, p.id, returnTo: '/partir'),
             ),
         ],
       ),

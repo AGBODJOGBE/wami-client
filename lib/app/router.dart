@@ -10,6 +10,7 @@ import '../features/discover/discover_routes.dart';
 import '../features/explore/explore_routes.dart';
 import '../features/mobility/mobility_routes.dart';
 import '../features/account/account_routes.dart';
+import '../features/activities/activities_routes.dart';
 import '../features/bus/bus_routes.dart';
 import '../features/community/community_routes.dart';
 import '../features/delivery/delivery_routes.dart';
@@ -31,10 +32,10 @@ import 'di.dart';
 
 /// Écran de départ :
 /// - premier lancement → intro animée ;
-/// - ensuite → Découvrir si une session existe, sinon Bienvenue.
+/// - ensuite → le Fil si une session existe, sinon Bienvenue.
 String launchLocation() {
   if (sl<KeyValueStore>().getBool(StoreKeys.introSeen) != true) return '/intro';
-  return sl<SessionCubit>().state.isSignedIn ? '/decouvrir' : '/bienvenue';
+  return sl<SessionCubit>().state.isSignedIn ? '/fil' : '/bienvenue';
 }
 
 /// Fondu (sortie de l'intro) : la transition par défaut de chaque système
@@ -55,7 +56,7 @@ GoRouter buildRouter({String? initialLocation}) {
         builder: (context, state) => IntroPage(
           onDone: () async {
             await sl<KeyValueStore>().setBool(StoreKeys.introSeen, true);
-            if (context.mounted) context.go(sl<SessionCubit>().state.isSignedIn ? '/decouvrir' : '/bienvenue');
+            if (context.mounted) context.go(sl<SessionCubit>().state.isSignedIn ? '/fil' : '/bienvenue');
           },
         ),
       ),
@@ -72,7 +73,7 @@ GoRouter buildRouter({String? initialLocation}) {
         pageBuilder: (context, state) => MaterialPage<void>(
           key: state.pageKey,
           fullscreenDialog: true,
-          child: BlocProvider(create: (_) => PhoneCubit(sl()), child: WelcomePage(returnTo: state.extra as String? ?? '/decouvrir')),
+          child: BlocProvider(create: (_) => PhoneCubit(sl()), child: WelcomePage(returnTo: state.extra as String? ?? '/fil')),
         ),
       ),
       GoRoute(
@@ -101,6 +102,9 @@ GoRouter buildRouter({String? initialLocation}) {
         path: '/localisation',
         builder: (context, state) => BlocProvider(create: (_) => LocationCubit(sl(), sl()), child: const LocationPage()),
       ),
+      // Anciennes adresses (v2), gardées pour les liens et notifications déjà envoyés.
+      GoRoute(path: '/decouvrir', redirect: (context, state) => '/fil'),
+      GoRoute(path: '/sorties', redirect: (context, state) => '/activites'),
       GoRoute(path: '/reglages', builder: (context, state) => const SettingsPage()),
       GoRoute(path: '/galerie', builder: (context, state) => const GalleryPage()),
       ...discoverRoutes(),
@@ -112,11 +116,11 @@ GoRouter buildRouter({String? initialLocation}) {
       ...communityRoutes(),
       ...accountRoutes(),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => WamiTabShell(shell: shell, onMove: () => context.push('/bouger')),
+        builder: (context, state, shell) => WamiTabShell(shell: shell, onMove: () => context.push('/partir')),
         branches: [
-          StatefulShellBranch(routes: [discoverTabRoute()]),
+          StatefulShellBranch(routes: [feedTabRoute()]),
           StatefulShellBranch(routes: [mapTabRoute()]),
-          StatefulShellBranch(routes: [outingsTabRoute()]),
+          StatefulShellBranch(routes: [activitiesTabRoute()]),
           StatefulShellBranch(routes: [profileTabRoute()]),
         ],
       ),

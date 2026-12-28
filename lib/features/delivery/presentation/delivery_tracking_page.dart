@@ -80,7 +80,7 @@ class _DeliveryTrackingPageState extends State<DeliveryTrackingPage> with Single
                   ),
                   if (step == DeliveryStep.delivered) ...[
                     const SizedBox(height: 12),
-                    FilledButton(onPressed: () => context.go('/decouvrir'), child: const Text('Terminé')),
+                    FilledButton(onPressed: () => context.go('/fil'), child: const Text('Terminé')),
                   ],
                 ],
               ),

@@ -159,7 +159,7 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
                       ),
                       if (!modal) ...[
                         const SizedBox(height: 6),
-                        Center(child: WamiTextLink(label: 'Regarder d’abord, sans compte', onPressed: () => context.go('/decouvrir'))),
+                        Center(child: WamiTextLink(label: 'Regarder d’abord, sans compte', onPressed: () => context.go('/fil'))),
                       ],
                     ],
                   ),

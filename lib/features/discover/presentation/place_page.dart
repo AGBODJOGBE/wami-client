@@ -12,16 +12,19 @@ import '../../../core/utils/format.dart';
 import '../../../core/utils/load_cubit.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/photo_header_page.dart';
+import '../../../core/widgets/route_line.dart';
 import '../../../core/widgets/scene_image.dart';
 import '../../../core/widgets/wami_icon.dart';
 import '../../../core/widgets/wami_page.dart';
+import '../../../shared/data/fake_catalog.dart';
 import '../../../shared/domain/entities.dart';
 import 'go_to_place.dart';
 import 'widgets/go_button.dart';
 
 typedef PlaceDetail = (Place, List<Post>);
 
-/// 2.4 Fiche lieu : photo, affluence par heure, infos, publications, Y aller.
+/// 3.2 Lieu, pivot des services : photo, actions disponibles (RG-67),
+/// ligne de trajet, affluence par heure, infos, publications.
 class PlacePage extends StatelessWidget {
   const PlacePage({super.key});
 
@@ -34,6 +37,14 @@ class PlacePage extends StatelessWidget {
         if (v == null) return WamiPage(title: 'Lieu', body: s.error == null ? const Loading() : EmptyState(text: s.error!));
         final (place, posts) = v;
         final hour = DateTime.now().hour;
+        WamiEvent? event;
+        for (final e in Demo.events) {
+          if (e.placeId == place.id) {
+            event = e;
+            break;
+          }
+        }
+        final actions = placeActions(place, eventOnSale: event != null);
         return PhotoHeaderPage(
           scene: place.scene,
           actions: [
@@ -60,6 +71,10 @@ class PlacePage extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               sliver: SliverList.list(children: [
+                _ActionGrid(place: place, actions: actions, event: event),
+                const SizedBox(height: 14),
+                RouteLine(icon: WamiIcons.moto, meta: '${Fmt.minutes(place.minutes)} · ≈ ${Fmt.fcfa(place.rideFrom)}', to: place.name),
+                const SizedBox(height: 16),
                 Text(place.description, style: WamiText.body.copyWith(color: c.ink, height: 1.45)),
                 const SizedBox(height: 8),
                 InfoRow(icon: WamiIcons.pin, text: place.area),
@@ -102,9 +117,9 @@ class PlacePage extends StatelessWidget {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => context.push('/groupe', extra: place.id),
+                    onPressed: () => place.delivers ? context.push('/menu/${place.businessId}') : context.push('/groupe', extra: place.id),
                     style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), shape: const StadiumBorder(), side: BorderSide(color: c.line)),
-                    child: Text('À plusieurs', style: TextStyle(color: c.ink, fontWeight: FontWeight.w600)),
+                    child: Text(place.delivers ? 'Se faire livrer' : 'À plusieurs', style: TextStyle(color: c.ink, fontWeight: FontWeight.w600)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -157,6 +172,57 @@ class _CrowdChart extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Grille d'actions du lieu (RG-67) : seules celles qui existent.
+class _ActionGrid extends StatelessWidget {
+  const _ActionGrid({required this.place, required this.actions, required this.event});
+  final Place place;
+  final List<PlaceAction> actions;
+  final WamiEvent? event;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.wami;
+    final cheapest = event == null ? null : event!.tickets.map((t) => t.price).reduce((a, b) => a < b ? a : b);
+    (String, String, String, VoidCallback) spec(PlaceAction a) => switch (a) {
+          PlaceAction.go => (WamiIcons.moto, 'Y aller', '${Fmt.fcfa(place.rideFrom)} · ${Fmt.minutes(place.minutes)}', () => goToPlace(context, place.id, returnTo: '/lieu/${place.id}')),
+          PlaceAction.delivery => (WamiIcons.food, 'Se faire livrer', 'Menu et livraison', () => context.push('/menu/${place.businessId}')),
+          PlaceAction.ticket => (WamiIcons.ticket, 'Billet', cheapest == null ? 'En vente' : 'dès ${Fmt.fcfa(cheapest)}', () => context.push('/evenement/${event!.id}')),
+          PlaceAction.book => (WamiIcons.bed, 'Réserver', 'Chambres et dates', () => context.push('/hebergement')),
+          PlaceAction.group => (WamiIcons.users, 'À plusieurs', 'Prix divisé', () => context.push('/groupe', extra: place.id)),
+        };
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < actions.length && i < 4; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: Builder(builder: (context) {
+              final (icon, label, sub, onTap) = spec(actions[i]);
+              return Material(
+                color: c.bg2,
+                borderRadius: BorderRadius.circular(18),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                    child: Column(children: [
+                      WamiIcon(icon, size: 24, color: WamiColors.orange),
+                      const SizedBox(height: 6),
+                      Text(label, textAlign: TextAlign.center, maxLines: 2, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c.ink)),
+                      Text(sub, textAlign: TextAlign.center, maxLines: 2, style: TextStyle(fontSize: 11, color: c.muted)),
+                    ]),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -202,6 +202,9 @@ class FakeCatalogRepository implements CatalogRepository {
   @override
   Future<Result<(Person, Place)?>> sharedWish() async => Ok((Demo.kevin, Demo.placeById('ganvie')));
 
+  @override
+  Future<Result<Place?>> lastVisit() async => Ok(Demo.placeById('ganvie'));
+
   static String _norm(String s) {
     const from = 'àâäéèêëîïôöùûüçœ';
     const to = 'aaaeeeeiioouuuco';

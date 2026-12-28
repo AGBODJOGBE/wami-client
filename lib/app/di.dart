@@ -7,6 +7,8 @@ import '../core/session/session_cubit.dart';
 import '../core/storage/key_value_store.dart';
 import '../core/storage/secure_store.dart';
 import '../core/theme/theme_cubit.dart';
+import '../features/activities/data/fake_activity_repository.dart';
+import '../features/activities/domain/activity.dart';
 import '../features/bus/data/fake_bus_repository.dart';
 import '../features/bus/domain/bus.dart';
 import '../features/community/data/fake_community_repository.dart';
@@ -64,5 +66,6 @@ Future<void> configureDependencies({AppConfig? config, KeyValueStore? store, Sec
     ..registerLazySingleton<BusRepository>(() => FakeBusRepository(latency: cfg.fakeLatency ~/ 2))
     ..registerLazySingleton<DeliveryRepository>(() => FakeDeliveryRepository())
     ..registerLazySingleton<LodgingRepository>(() => FakeLodgingRepository())
-    ..registerLazySingleton<CommunityRepository>(() => FakeCommunityRepository());
+    ..registerLazySingleton<CommunityRepository>(() => FakeCommunityRepository())
+    ..registerLazySingleton<ActivityRepository>(() => FakeActivityRepository(latency: cfg.fakeLatency ~/ 2));
 }

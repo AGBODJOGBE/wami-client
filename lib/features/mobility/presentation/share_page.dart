@@ -45,7 +45,7 @@ class _SharePageState extends State<SharePage> {
     if (!mounted) return;
     WamiHaptics.success(context);
     showWamiToast(context, 'Publié ! Vos amis le verront dans leur fil.');
-    context.go('/decouvrir');
+    context.go('/fil');
   }
 
   @override

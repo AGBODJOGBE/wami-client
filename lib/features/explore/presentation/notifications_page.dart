@@ -31,7 +31,7 @@ class NotificationsPage extends StatelessWidget {
   ];
   static const _week = [
     _Notif(Demo.aicha, 'Aïcha a commencé à vous suivre.', 'lundi', '/u/aicha'),
-    _Notif(null, 'Votre course du 20 déc. : merci d’avoir noté Romuald.', 'samedi', '/sorties', icon: WamiIcons.moto),
+    _Notif(null, 'Votre course du 20 déc. : merci d’avoir noté Romuald.', 'samedi', '/activites', icon: WamiIcons.moto),
     _Notif(null, 'Votre lieu proposé « Jardin de Ouando » a été accepté.', 'vendredi', '/lieu/ganvie', icon: WamiIcons.verified),
   ];
 

@@ -45,7 +45,7 @@ class OtpTicket extends Equatable {
   List<Object?> get props => [requestId, phone, resendAfter];
 }
 
-/// Résultat d'un code juste. RG-62 : un numéro déjà inscrit va directement à Découvrir.
+/// Résultat d'un code juste. RG-62 : un numéro déjà inscrit va directement au Fil.
 class AuthResult extends Equatable {
   const AuthResult({required this.accessToken, required this.isNewUser, this.firstName});
   final String accessToken;
@@ -56,7 +56,7 @@ class AuthResult extends Equatable {
   List<Object?> get props => [accessToken, isNewUser, firstName];
 }
 
-/// Une envie (Plage, Maquis, Concerts…) : elle oriente le fil Découvrir.
+/// Une envie (Plage, Maquis, Concerts…) : elle oriente le Fil.
 class Mood extends Equatable {
   const Mood({required this.id, required this.label, required this.color});
   final String id;

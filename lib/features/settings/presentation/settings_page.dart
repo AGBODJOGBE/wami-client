@@ -46,7 +46,7 @@ class SettingsPage extends StatelessWidget {
             _Section(title: 'Compte', children: [
               _Link('Vérifier mon profil', () => context.push('/verification')),
               _Link('Portefeuille et points', () => context.push('/portefeuille')),
-              _Link('Mes sorties', () => context.go('/sorties')),
+              _Link('Mes activités', () => context.go('/activites')),
             ]),
           const _Section(title: 'Notifications', children: [
             _Toggle('Invitations et messages', true),

@@ -37,7 +37,7 @@ class LocationPage extends StatelessWidget {
       listener: (context, s) {
         if (s.city != null) {
           WamiHaptics.success(context);
-          context.go('/decouvrir');
+          context.go('/fil');
         } else if (s.error != null) {
           showWamiToast(context, s.error!);
         }

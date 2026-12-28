@@ -64,7 +64,7 @@ class _OutingPageState extends State<OutingPage> {
         await showWamiAlert<void>(context, title: 'Sortie programmée', message: '${Fmt.day(_when)} à ${Fmt.hour(_when)} vers ${_place.name}. Un chauffeur sera confirmé 30 minutes avant.', actions: const [
           WamiDialogAction(label: 'OK', value: null, isDefault: true),
         ]);
-        if (mounted) context.go('/sorties');
+        if (mounted) context.go('/activites');
       },
     );
   }

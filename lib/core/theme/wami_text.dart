@@ -17,7 +17,7 @@ abstract final class WamiText {
   /// Petit logo texte.
   static const brandSmall = TextStyle(fontFamily: brandFamily, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: 0.4);
 
-  /// Grand titre de page (« Découvrir »), comme les apps du système.
+  /// Grand titre de page (« Cotonou » sur le Fil), comme les apps du système.
   static const largeTitle = TextStyle(fontSize: 34, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: 0.3);
 
   static const title2 = TextStyle(fontSize: 22, height: 1.27, fontWeight: FontWeight.w700);

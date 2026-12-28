@@ -6,7 +6,7 @@ import '../theme/wami_colors.dart';
 import '../theme/wami_text.dart';
 import 'bar_action.dart';
 
-/// Page à grand titre qui se réduit au défilement (Découvrir, Carte, Sorties…).
+/// Page à grand titre qui se réduit au défilement (Fil, Lieux, Activités…).
 ///
 /// - iPhone : `CupertinoSliverNavigationBar` translucide, rafraîchissement iOS.
 /// - Android : `SliverAppBar.large` Material 3, `RefreshIndicator`.

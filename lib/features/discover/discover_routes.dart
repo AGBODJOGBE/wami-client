@@ -6,17 +6,17 @@ import '../../core/utils/load_cubit.dart';
 import '../../core/utils/result.dart';
 import '../../shared/domain/catalog_repository.dart';
 import '../../shared/domain/entities.dart';
-import 'presentation/discover_page.dart';
 import 'presentation/event_page.dart';
 import 'presentation/feed_cubit.dart';
+import 'presentation/feed_page.dart';
 import 'presentation/immersive_page.dart';
 import 'presentation/place_page.dart';
 import 'presentation/post_page.dart';
 
-/// Onglet Découvrir (dans la coquille à onglets).
-GoRoute discoverTabRoute() => GoRoute(
-      path: '/decouvrir',
-      builder: (context, state) => BlocProvider(create: (_) => FeedCubit(sl())..load(), child: const DiscoverPage()),
+/// Onglet Fil, l'accueil (dans la coquille à onglets).
+GoRoute feedTabRoute() => GoRoute(
+      path: '/fil',
+      builder: (context, state) => BlocProvider(create: (_) => FeedCubit(sl())..load(), child: const FeedPage()),
     );
 
 /// Écrans de détail, affichés par-dessus les onglets.

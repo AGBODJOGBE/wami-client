@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:go_router/go_router.dart';
 
 import '../theme/theme_context.dart';
@@ -13,10 +14,10 @@ class WamiTab {
   final String icon;
 }
 
-/// Coquille des 4 onglets (Découvrir, Carte, Sorties, Profil) + bouton Bouger.
+/// Coquille v4 : Fil, Lieux, bouton central « Partir », Activités, Moi.
 ///
 /// La barre flotte au-dessus du contenu (capsule) et se réduit quand on fait
-/// défiler vers le bas : il ne reste que l'onglet actif et Bouger, comme
+/// défiler vers le bas : il ne reste que l'onglet actif et Partir, comme
 /// `tabBarMinimizeBehavior` d'iOS 26. Elle revient dès qu'on remonte.
 /// En verre sur iPhone, opaque sur Android (voir [WamiGlass]).
 class WamiTabShell extends StatefulWidget {
@@ -24,14 +25,16 @@ class WamiTabShell extends StatefulWidget {
 
   final StatefulNavigationShell shell;
 
-  /// Bouton orange « Bouger » (course, sortie, bus, livraison, hébergement).
+  /// Bouton central orange « Partir » (en ville, entre villes, colis, repas,
+  /// logement, en groupe).
   final VoidCallback onMove;
 
+  /// Les deux premiers onglets sont à gauche de Partir, les deux autres à droite.
   static const tabs = [
-    WamiTab('Découvrir', WamiIcons.compass),
-    WamiTab('Carte', WamiIcons.map),
-    WamiTab('Sorties', WamiIcons.ticket),
-    WamiTab('Profil', WamiIcons.user),
+    WamiTab('Fil', WamiIcons.home),
+    WamiTab('Lieux', WamiIcons.map),
+    WamiTab('Activités', WamiIcons.ticket),
+    WamiTab('Moi', WamiIcons.user),
   ];
 
   @override
@@ -92,51 +95,54 @@ class _TabBar extends StatelessWidget {
     final duration = context.reduceMotion ? Duration.zero : const Duration(milliseconds: 280);
     final active = WamiTabShell.tabs[current];
 
-    final capsule = minimized
-        ? Semantics(
+    Widget item(int i) => Expanded(child: _TabItem(tab: WamiTabShell.tabs[i], selected: i == current, onTap: () => onSelect(i)));
+
+    final bar = minimized
+        ? Row(
             key: const ValueKey('mini'),
-            button: true,
-            label: '${active.label}, afficher les onglets',
-            child: GestureDetector(
-              onTap: onExpand,
-              child: SizedBox(
-                width: 62,
-                height: 56,
-                child: WamiGlass(child: Center(child: WamiIcon(active.icon, size: 24, color: c.tint))),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                button: true,
+                label: '${active.label}, afficher les onglets',
+                child: GestureDetector(
+                  onTap: onExpand,
+                  child: SizedBox(
+                    width: 62,
+                    height: 56,
+                    child: WamiGlass(child: Center(child: WamiIcon(active.icon, size: 24, color: c.tint))),
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: 10),
+              _MoveButton(onTap: onMove, size: 56),
+            ],
           )
         : SizedBox(
             key: const ValueKey('full'),
-            height: 62,
+            height: 66,
             child: WamiGlass(
               padding: const EdgeInsets.all(5),
               child: Row(
                 children: [
-                  for (var i = 0; i < WamiTabShell.tabs.length; i++)
-                    Expanded(child: _TabItem(tab: WamiTabShell.tabs[i], selected: i == current, onTap: () => onSelect(i))),
+                  item(0),
+                  item(1),
+                  Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: _MoveButton(onTap: onMove, size: 56)),
+                  item(2),
+                  item(3),
                 ],
               ),
             ),
           );
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: AnimatedSwitcher(
-              duration: duration,
-              switchInCurve: Curves.easeOutCubic,
-              transitionBuilder: (child, a) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: .92, end: 1.0).animate(a), child: child)),
-              child: capsule,
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        _MoveButton(onTap: onMove),
-      ],
+    return Align(
+      alignment: minimized ? Alignment.centerLeft : Alignment.center,
+      child: AnimatedSwitcher(
+        duration: duration,
+        switchInCurve: Curves.easeOutCubic,
+        transitionBuilder: (child, a) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: .92, end: 1.0).animate(a), child: child)),
+        child: bar,
+      ),
     );
   }
 }
@@ -178,14 +184,15 @@ class _TabItem extends StatelessWidget {
 }
 
 class _MoveButton extends StatelessWidget {
-  const _MoveButton({required this.onTap});
+  const _MoveButton({required this.onTap, required this.size});
   final VoidCallback onTap;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Bouger : course, sortie, bus, livraison, hébergement',
+      label: 'Partir : en ville, entre villes, colis, repas, logement, en groupe',
       child: Material(
         color: WamiColors.accent,
         shape: const CircleBorder(),
@@ -197,7 +204,7 @@ class _MoveButton extends StatelessWidget {
             WamiHaptics.confirm(context);
             onTap();
           },
-          child: const SizedBox.square(dimension: 62, child: Center(child: WamiIcon(WamiIcons.go, size: 26, strokeWidth: 2.2, color: WamiColors.nuit))),
+          child: SizedBox.square(dimension: size, child: const Center(child: WamiIcon(WamiIcons.go, size: 26, strokeWidth: 2.2, color: WamiColors.nuit))),
         ),
       ),
     );

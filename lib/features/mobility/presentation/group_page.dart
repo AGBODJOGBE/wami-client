@@ -64,7 +64,7 @@ class _GroupPageState extends State<GroupPage> {
     r.fold((f) => showWamiToast(context, f.message), (id) {
       WamiHaptics.success(context);
       showWamiToast(context, 'Invitations envoyées à ${_invited.length} personne${_invited.length > 1 ? 's' : ''}');
-      context.go('/sorties');
+      context.go('/activites');
     });
   }
 

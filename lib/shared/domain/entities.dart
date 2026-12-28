@@ -88,11 +88,24 @@ class Place extends Equatable {
   final int visitedBy;
 
   Crowd crowdAt(int hour) {
-    final last = crowdByHour.length - 1;
-    final i = hour < 16 ? 0 : (hour - 16 > last ? last : hour - 16);
-    final v = crowdByHour[i];
+    final v = _crowdValue(hour);
     return v < .35 ? Crowd.calm : (v < .7 ? Crowd.lively : Crowd.busy);
   }
+
+  /// Affluence en barres (1 à 4) pour l'heure donnée.
+  int crowdLevelAt(int hour) => (_crowdValue(hour) * 4).ceil().clamp(1, 4);
+
+  double _crowdValue(int hour) {
+    final last = crowdByHour.length - 1;
+    final i = hour < 16 ? 0 : (hour - 16 > last ? last : hour - 16);
+    return crowdByHour[i];
+  }
+
+  /// Établissement partenaire qui livre (maquis, restaurant). RG-67.
+  bool get delivers => businessId != null && (kind == PlaceKind.maquis || kind == PlaceKind.restaurant);
+
+  /// Hébergement partenaire réservable. RG-67.
+  bool get bookable => businessId != null && kind == PlaceKind.lodging;
 
   @override
   List<Object?> get props => [id];
@@ -209,3 +222,15 @@ class Story extends Equatable {
   @override
   List<Object?> get props => [id, seen];
 }
+
+/// Actions d'un lieu (RG-67) : seules celles qui existent pour ce lieu
+/// s'affichent, dans cet ordre.
+enum PlaceAction { go, delivery, ticket, book, group }
+
+List<PlaceAction> placeActions(Place place, {required bool eventOnSale}) => [
+      PlaceAction.go,
+      if (place.delivers) PlaceAction.delivery,
+      if (eventOnSale) PlaceAction.ticket,
+      if (place.bookable) PlaceAction.book,
+      PlaceAction.group,
+    ];

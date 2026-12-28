@@ -18,7 +18,10 @@ enum _Mode { city, intercity, food }
 
 /// 5.6 Livraison : colis en ville, colis de ville à ville, restaurant.
 class DeliveryPage extends StatefulWidget {
-  const DeliveryPage({super.key});
+  const DeliveryPage({super.key, this.meals = false});
+
+  /// Ouvre directement l'onglet Restaurant (tuile « Repas » de Partir).
+  final bool meals;
 
   @override
   State<DeliveryPage> createState() => _DeliveryPageState();
@@ -28,7 +31,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
   final _repo = GetIt.I<DeliveryRepository>();
   final _from = TextEditingController(text: 'Ma position · Cadjèhoun');
   final _to = TextEditingController();
-  _Mode _mode = _Mode.city;
+  late _Mode _mode = widget.meals ? _Mode.food : _Mode.city;
   String _size = 'Petit';
   int? _price;
   List<Restaurant> _restaurants = const [];

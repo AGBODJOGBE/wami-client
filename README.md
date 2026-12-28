@@ -2,18 +2,38 @@
 
 « Trouvez où sortir. WAMI vous y emmène. » Code Flutter de l'app client, construit à partir du prototype et du cahier des charges (document « WAMI — Cahier des charges »).
 
-L'app contient tous les écrans du prototype (46), répartis en 8 lots :
+L'app suit la **v4** du prototype (page « Client v4 · Tous les parcours » du canvas) et la section 5 du cahier des charges.
+
+## Navigation v4
+
+La barre du bas flotte au-dessus du contenu, sur les cinq racines :
+
+| Place | Écran | Adresse |
+|---|---|---|
+| 1 | **Fil** (accueil) : publications « ticket de sortie » avec Y aller, Billet ou Refaire, pouls de la ville, sortie de groupe, événement | `/fil` |
+| 2 | **Lieux** : carte vivante, affluence maintenant, à 20 h, à 22 h | `/carte` |
+| centre | **Partir** : « Où vas-tu ? », puis en ville, entre villes, colis, repas, logement, en groupe | `/partir` |
+| 3 | **Activités** : courses, commandes, colis, billets, réservations, avec leur étape (RG-71) | `/activites` |
+| 4 | **Moi** : profil, portefeuille, réglages | `/profil` |
+
+La page d'un lieu est le pivot des services : elle n'affiche que les actions possibles pour ce lieu (y aller, se faire livrer, billet, réserver, à plusieurs ; RG-67). Une publication d'ami se refait en deux touches (`/refaire/:postId`, RG-65).
+
+Les anciennes adresses de la v2 (`/decouvrir`, `/sorties`, `/bouger`) redirigent vers les nouvelles, pour les liens et notifications déjà envoyés.
+
+## Lots
+
+Les lots de départ (v2) restent valables, avec les noms de la v4 :
 
 | Lot | Contenu |
 |---|---|
-| 0 | Socle : thème clair, sombre ou automatique ; couche adaptative iOS/Android ; navigation à 4 onglets et bouton Bouger ; session ; galerie des composants |
+| 0 | Socle : thème clair, sombre ou automatique ; couche adaptative iOS/Android ; navigation à 4 onglets et bouton central Partir ; session ; galerie des composants |
 | 1 | Premiers pas : intro animée, Bienvenue, Code SMS, Dernière étape, Envies, Localisation, mode sans compte (RG-61), utilisateur déjà inscrit (RG-62) |
-| 2 | Découvrir : fil, stories, plein écran façon story, publication et commentaires, fiche lieu (affluence par heure), événement et achat de pass |
+| 2 | Fil : publications « ticket de sortie », pouls de la ville, plein écran, publication et commentaires, page lieu avec ses actions (affluence par heure), événement et achat de pass |
 | 3 | Carte vivante (affluence maintenant, à 20 h, à 22 h), recherche, notifications, proposer un lieu |
-| 4 | Bouger : Y aller, recherche du chauffeur, course en direct, arrivée et prix divisé entre présents, partage, sortie planifiée, sortie de groupe, invitation, paiement Mobile Money |
+| 4 | Partir : Y aller, recherche du chauffeur, course en direct, arrivée et prix divisé entre présents, partage, sortie planifiée, Refaire la sortie d'un ami, sortie de groupe, invitation, paiement Mobile Money |
 | 5 | Bus Bénin (recherche, place, paiement, billet, bus en direct), livraison (colis en ville, de ville à ville, restaurant, suivi), hébergement (hôtels, appartements) |
 | 6 | Communauté : mon profil, profil d'un autre, établissement, messages et demandes, conversation, signalement anonyme |
-| 7 | Compte : mes sorties, pass d'événement (code QR, transfert), portefeuille et points, vérification du profil, réglages complets |
+| 7 | Compte : mes activités, pass d'événement (code QR, transfert), portefeuille et points, vérification du profil, réglages complets |
 
 ## Démarrer
 
@@ -27,7 +47,7 @@ Le serveur simulé permet de tester tout le parcours :
 | Situation | Valeur à saisir |
 |---|---|
 | Code juste | `482913` |
-| Numéro déjà inscrit (RG-62, va directement à Découvrir) | un numéro qui finit par `00` |
+| Numéro déjà inscrit (RG-62, va directement au Fil) | un numéro qui finit par `00` |
 | Numéro suspendu | un numéro qui finit par `99` |
 | Trop d'essais | 5 codes faux de suite |
 | Paiement Mobile Money refusé | un numéro de paiement qui finit par `13` |
@@ -62,7 +82,7 @@ Les comportements suivent les habitudes de chaque système :
 
 **Règle :** les écrans n'écrivent jamais « si iOS… ». Ils utilisent les composants de `lib/core/adaptive/`, qui choisissent leur version selon `Theme.of(context).platform`. Les tests vérifient donc les deux rendus.
 
-**Pour comparer les deux rendus sur un même téléphone :** Profil › Réglages › Développement › Rendu.
+**Pour comparer les deux rendus sur un même téléphone :** Moi › Réglages › Développement › Rendu.
 
 ## Structure
 
@@ -78,7 +98,9 @@ lib/
     widgets/      icônes WAMI, champ, moto d'attente, illustrations
   features/
     onboarding/   domain / data / presentation (lot 1)
-    discover/     aperçu de Découvrir (le fil complet arrive au lot 2)
+    discover/     Fil, page lieu, événement, publication
+    activities/   Mes activités (onglet)
+    mobility/     Partir, Y aller, course, Refaire, groupe
     settings/     affichage et outils de développement
     dev_gallery/  galerie des composants
 ```

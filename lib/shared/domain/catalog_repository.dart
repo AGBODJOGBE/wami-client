@@ -21,6 +21,10 @@ abstract interface class CatalogRepository {
 
   /// « Kevin a la même envie que vous » : personne + lieu en commun.
   Future<Result<(Person, Place)?>> sharedWish();
+
+  /// Dernier lieu atteint par une course WAMI terminée et pas encore partagé
+  /// (RG-69 : proposé une fois, pendant 48 h). `null` sinon.
+  Future<Result<Place?>> lastVisit();
 }
 
 class SearchResults {

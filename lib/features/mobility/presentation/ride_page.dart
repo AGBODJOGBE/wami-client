@@ -160,7 +160,7 @@ class _RidePageState extends State<RidePage> with SingleTickerProviderStateMixin
                             WamiDialogAction(label: 'Garder', value: false, isDefault: true),
                             WamiDialogAction(label: 'Annuler la course', value: true, isDestructive: true),
                           ]);
-                          if (ok == true && context.mounted) context.go('/decouvrir');
+                          if (ok == true && context.mounted) context.go('/fil');
                         },
                       ),
                     ),

@@ -20,7 +20,7 @@ import 'code_cubit.dart';
 /// du clavier Google sur Android), renvoi après 60 s.
 ///
 /// Code juste : nouveau numéro → Dernière étape ; numéro déjà inscrit →
-/// Découvrir directement (RG-62), ou retour à l'action en cours (RG-61).
+/// le Fil directement (RG-62), ou retour à l'action en cours (RG-61).
 class CodePage extends StatefulWidget {
   const CodePage({super.key, this.returnTo});
   final String? returnTo;
@@ -57,7 +57,7 @@ class _CodePageState extends State<CodePage> with SingleTickerProviderStateMixin
       if (res.isNewUser) {
         router.go('/consentement', extra: widget.returnTo);
       } else {
-        router.go(widget.returnTo ?? '/decouvrir');
+        router.go(widget.returnTo ?? '/fil');
       }
     }
   }
