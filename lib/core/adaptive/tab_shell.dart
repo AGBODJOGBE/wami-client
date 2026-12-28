@@ -135,7 +135,10 @@ class _TabBar extends StatelessWidget {
             ),
           );
 
+    // heightFactor : 1 → l'Align prend la hauteur de la barre, pas tout l'écran
+    // (sinon, dans bottomNavigationBar, la barre se retrouve au milieu).
     return Align(
+      heightFactor: 1,
       alignment: minimized ? Alignment.centerLeft : Alignment.center,
       child: AnimatedSwitcher(
         duration: duration,
