@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/adaptive/bar_action.dart';
 import '../../../core/adaptive/buttons.dart';
 import '../../../core/adaptive/dialogs.dart';
 import '../../../core/theme/theme_context.dart';
@@ -63,13 +64,7 @@ class _ConversationPageState extends State<ConversationPage> {
     final invite = cv.person.id == 'kevin';
     return WamiPage(
       title: cv.person.name,
-      actions: [
-        Semantics(
-          button: true,
-          label: 'Profil de ${cv.person.name}',
-          child: GestureDetector(onTap: () => context.push('/u/${cv.person.id}'), child: Padding(padding: const EdgeInsets.only(right: 8), child: Avatar(cv.person, size: 34))),
-        ),
-      ],
+      actions: [WamiBarAction(icon: WamiIcons.user, label: 'Profil de ${cv.person.name}', onTap: () => context.push('/u/${cv.person.id}'))],
       padBody: false,
       body: Column(
         children: [

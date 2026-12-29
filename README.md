@@ -18,6 +18,21 @@ La barre du bas flotte au-dessus du contenu, sur les cinq racines :
 
 La page d'un lieu est le pivot des services : elle n'affiche que les actions possibles pour ce lieu (y aller, se faire livrer, billet, réserver, à plusieurs ; RG-67). Une publication d'ami se refait en deux touches (`/refaire/:postId`, RG-65).
 
+Les 49 écrans du prototype v4 sont en code, parcours par parcours :
+
+| Parcours | Écrans | Adresses principales |
+|---|---|---|
+| 1 · Premiers pas | Bienvenue, Numéro (18 ans et conditions), Code, Identité et pseudo, Envies, Autorisations | `/bienvenue`, `/numero`, `/code`, `/identite`, `/envies`, `/autorisations` |
+| 2 · Communauté | Fil, Publication, Personne, Messages, Notifications, Recherche, Publier | `/fil`, `/publication/:id`, `/u/:id`, `/messages/:id`, `/notifications`, `/recherche`, `/partager` |
+| 3 · Lieux | Lieux, Lieu, Événement, Billet, Proposer un lieu | `/carte`, `/lieu/:id`, `/evenement/:id`, `/billet/:id`, `/proposer-lieu` |
+| 4 · Course | Partir, Choisir le véhicule (moto à VIP), Recherche du chauffeur, Course, Arrivée, Refaire | `/partir`, `/y-aller/:id`, `/recherche-chauffeur`, `/course`, `/arrivee`, `/refaire/:id` |
+| 5 · Groupe | Organiser, Invitation, Point de rendez-vous, Partage des frais | `/groupe`, `/invitation/:id`, `/rendez-vous/:id`, `/partage-frais/:id` |
+| 6 · Bus | Recherche, Départs, Place, Paiement, Billet | `/bus`, `/bus/departs`, `/bus/places/:id`, `/bus/paiement`, `/bus/billet/:id` |
+| 7 · Repas | Repas, Menu, Panier, Suivi | `/repas`, `/menu/:id`, `/panier`, `/livraison/suivi/:id` |
+| 8 · Colis | Envoyer un colis, Suivi | `/livraison`, `/livraison/suivi/K-…` |
+| 9 · Hébergement | Recherche, Résultats sur la carte, Logement, Réservation | `/hebergement`, `/hebergement/carte`, `/hebergement/:id`, `/reservation/:id` |
+| 10 · Compte | Activités, Portefeuille, Recharger, Moi, Réglages, Aide | `/activites`, `/portefeuille`, `/recharger`, `/profil`, `/reglages`, `/aide` |
+
 Écrans ajoutés avec la v4 :
 
 | Parcours | Écran | Adresse |
@@ -32,7 +47,7 @@ La page d'un lieu est le pivot des services : elle n'affiche que les actions pos
 
 Les appels (secours, chauffeur) ouvrent le composeur du téléphone avec `url_launcher` ; l'utilisateur lance l'appel lui-même.
 
-Les anciennes adresses de la v2 (`/decouvrir`, `/sorties`, `/bouger`) redirigent vers les nouvelles, pour les liens et notifications déjà envoyés.
+Les anciennes adresses de la v2 (`/decouvrir`, `/sorties`, `/bouger`, `/consentement`, `/localisation`, `/livraison?mode=repas`) redirigent vers les nouvelles, pour les liens et notifications déjà envoyés.
 
 ## Lots
 
