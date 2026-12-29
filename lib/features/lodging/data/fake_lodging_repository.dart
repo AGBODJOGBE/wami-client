@@ -12,6 +12,12 @@ class FakeLodgingRepository implements LodgingRepository {
         amenities: ['Wi-Fi', 'Clim', 'Piscine'], description: 'Vue sur la lagune, piscine et terrasse.'),
     Stay(id: 'a1', name: 'Appartement 2 pièces meublé', kind: StayKind.apartment, scenes: [Scene.room2, Scene.room3], area: 'Fidjrossè', city: 'Cotonou', pricePerNight: 150000, rating: 4.7,
         amenities: ['Meublé', 'Clim', 'Gardien', 'Groupe électrogène'], description: 'Loyer mensuel. Proche de la plage, quartier calme.'),
+    Stay(id: 'v1', name: 'Villa face à la mer', kind: StayKind.hotel, scenes: [Scene.beach, Scene.room2, Scene.room3], area: 'Avlékété', city: 'Grand-Popo', pricePerNight: 25000, rating: 4.92,
+        amenities: ['Piscine', 'Clim', 'Wi-Fi', 'Petit-déjeuner', 'Parking'], description: 'Villa les pieds dans le sable, entre l’océan et la lagune. Hôte : Hervé D., répond en 1 h.'),
+    Stay(id: 'h3', name: 'Maison d’hôtes La Route', kind: StayKind.hotel, scenes: [Scene.room, Scene.beach], area: 'Centre', city: 'Ouidah', pricePerNight: 15000, rating: 4.5,
+        amenities: ['Wi-Fi', 'Clim', 'Petit-déjeuner'], description: 'À pied du musée et de la Route des Esclaves.'),
+    Stay(id: 'h4', name: 'Gîte des cascades', kind: StayKind.hotel, scenes: [Scene.lagoon, Scene.room3], area: 'Tanguiéta', city: 'Natitingou', pricePerNight: 12000, rating: 4.6,
+        amenities: ['Petit-déjeuner', 'Parking', 'Guide'], description: 'Point de départ pour les chutes de Tanéka et la Pendjari.'),
   ];
 
   @override

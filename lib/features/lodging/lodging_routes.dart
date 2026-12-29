@@ -11,7 +11,10 @@ List<RouteBase> lodgingRoutes() => [
       // Avant `/hebergement/:id`, pour que « carte » ne soit pas pris pour un identifiant.
       GoRoute(
         path: '/hebergement/carte',
-        builder: (context, state) => StaysMapPage(kind: state.uri.queryParameters['type'] == 'appartement' ? StayKind.apartment : StayKind.hotel),
+        builder: (context, state) => StaysMapPage(
+          kind: state.uri.queryParameters['type'] == 'appartement' ? StayKind.apartment : StayKind.hotel,
+          city: state.uri.queryParameters['ville'] ?? 'Cotonou',
+        ),
       ),
       GoRoute(path: '/hebergement/:id', builder: (context, state) => LodgingDetailPage(stayId: state.pathParameters['id']!)),
       GoRoute(

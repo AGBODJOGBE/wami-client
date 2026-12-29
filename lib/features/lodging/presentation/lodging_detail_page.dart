@@ -13,6 +13,7 @@ import '../../../core/utils/format.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/photo_header_page.dart';
 import '../../../core/widgets/qty_stepper.dart';
+import '../../../core/widgets/route_line.dart';
 import '../../../core/widgets/wami_icon.dart';
 import '../../../core/widgets/wami_page.dart';
 import '../../../shared/domain/payment.dart';
@@ -48,7 +49,7 @@ class _LodgingDetailPageState extends State<LodgingDetailPage> {
     if (s.kind == StayKind.apartment) {
       final d = await pickWamiDateTime(context, initial: DateTime.now().add(const Duration(days: 1, hours: 2)));
       if (d == null || !mounted) return;
-      await showWamiAlert<void>(context, title: 'Demande envoyée', message: 'Le propriétaire confirme la visite du ${Fmt.day(d)} à ${Fmt.hour(d)}. Vous recevrez une notification.', actions: const [
+      await showWamiAlert<void>(context, title: 'Demande envoyée', message: 'Le propriétaire confirme la visite du ${Fmt.day(d)} à ${Fmt.hour(d)}. Tu recevras une notification.', actions: const [
         WamiDialogAction(label: 'OK', value: null, isDefault: true),
       ]);
       return;
@@ -75,16 +76,47 @@ class _LodgingDetailPageState extends State<LodgingDetailPage> {
     return PhotoHeaderPage(
       scene: s.scenes.first,
       overlay: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Tag('1 / ${s.scenes.length} photos', icon: WamiIcons.image, onPhoto: true),
+        const SizedBox(height: 8),
         Text(s.name, style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w700)),
-        Text('${s.area}, ${s.city} · ★ ${s.rating}', style: const TextStyle(color: Colors.white)),
+        Text('${s.area}, ${s.city} · ★ ${s.rating} · séjours confirmés', style: const TextStyle(color: Colors.white)),
       ]),
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
           sliver: SliverList.list(children: [
-            Text(s.description, style: WamiText.body.copyWith(color: c.ink)),
-            const SizedBox(height: 12),
             Wrap(spacing: 6, runSpacing: 6, children: [for (final a in s.amenities) Tag(a)]),
+            const SizedBox(height: 14),
+            Text(s.description, style: WamiText.body.copyWith(color: c.ink)),
+            const SizedBox(height: 14),
+            WamiCard(
+              child: Row(children: [
+                CircleAvatar(radius: 22, backgroundColor: WamiColors.accent, child: Text(s.name.substring(0, 1), style: const TextStyle(fontWeight: FontWeight.w800, color: WamiColors.nuit))),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Établissement vérifié par WAMI', style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
+                    Text('Répond en général en 1 h', style: TextStyle(fontSize: 12.5, color: c.muted)),
+                  ]),
+                ),
+                const WamiIcon(WamiIcons.verified, color: Color(0xFF1B6E45)),
+              ]),
+            ),
+            if (s.city != 'Cotonou') ...[
+              const SizedBox(height: 10),
+              WamiCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text('Y aller depuis Cotonou', style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
+                  const SizedBox(height: 10),
+                  InkWell(onTap: () => context.push('/bus'), child: RouteLine(icon: WamiIcons.bus, meta: 'Bus · dès 2 500 F', to: s.city)),
+                  const SizedBox(height: 8),
+                  InkWell(
+                    onTap: () => context.push('/groupe'),
+                    child: Text('Ou en auto, à partager à plusieurs', style: TextStyle(fontSize: 13, color: c.tint, fontWeight: FontWeight.w700)),
+                  ),
+                ]),
+              ),
+            ],
             const SizedBox(height: 16),
             if (hotel) ...[
               WamiCard(
@@ -119,7 +151,7 @@ class _LodgingDetailPageState extends State<LodgingDetailPage> {
         child: Row(children: [
           Expanded(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(hotel ? 'Total' : 'Par mois', style: TextStyle(color: c.muted, fontSize: 13)),
+              Text(hotel ? '$_nights nuit${_nights > 1 ? 's' : ''} · tout compris' : 'Par mois', style: TextStyle(color: c.muted, fontSize: 13)),
               Text(Fmt.fcfa(total), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: c.ink)),
             ]),
           ),

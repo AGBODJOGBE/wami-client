@@ -24,7 +24,7 @@ class MovePage extends StatelessWidget {
       (WamiIcons.moto, 'En ville', 'Moto, auto', () => context.push('/recherche')),
       (WamiIcons.bus, 'Entre villes', 'Bus Bénin', () => context.push('/bus')),
       (WamiIcons.box, 'Colis', 'Dans l’heure', () => context.push('/livraison')),
-      (WamiIcons.food, 'Repas', 'Livré chez toi', () => context.push('/livraison?mode=repas')),
+      (WamiIcons.food, 'Repas', 'Livré chez toi', () => context.push('/repas')),
       (WamiIcons.bed, 'Logement', 'Hôtels, villas', () => context.push('/hebergement')),
       (WamiIcons.users, 'En groupe', 'Prix divisé', () => context.push('/groupe')),
     ];

@@ -14,8 +14,9 @@ import '../domain/lodging.dart';
 /// 9.2 Résultats sur la carte : un prix par logement ; toucher un prix
 /// met sa carte en avant dans la liste du bas.
 class StaysMapPage extends StatefulWidget {
-  const StaysMapPage({super.key, required this.kind});
+  const StaysMapPage({super.key, required this.kind, this.city = 'Cotonou'});
   final StayKind kind;
+  final String city;
 
   @override
   State<StaysMapPage> createState() => _StaysMapPageState();
@@ -32,7 +33,7 @@ class _StaysMapPageState extends State<StaysMapPage> {
   @override
   void initState() {
     super.initState();
-    GetIt.I<LodgingRepository>().search(city: 'Cotonou', kind: widget.kind).then((r) {
+    GetIt.I<LodgingRepository>().search(city: widget.city, kind: widget.kind).then((r) {
       if (mounted) setState(() => _stays = r.valueOrNull ?? const []);
     });
   }
@@ -97,7 +98,7 @@ class _StaysMapPageState extends State<StaysMapPage> {
                   alignment: Alignment.centerLeft,
                   decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(23), boxShadow: const [BoxShadow(color: Color(0x2214213D), blurRadius: 12)]),
                   child: Text(
-                    stays == null ? 'Cotonou' : 'Cotonou · ${stays.length} ${widget.kind == StayKind.hotel ? 'hôtels' : 'appartements'}',
+                    stays == null ? widget.city : '${widget.city} · ${stays.length} logement${stays.length > 1 ? 's' : ''}',
                     style: TextStyle(fontWeight: FontWeight.w700, color: c.ink),
                   ),
                 ),
@@ -108,7 +109,7 @@ class _StaysMapPageState extends State<StaysMapPage> {
         if (stays == null)
           const Center(child: Loading())
         else if (stays.isEmpty)
-          const Align(alignment: Alignment.bottomCenter, child: Padding(padding: EdgeInsets.all(24), child: EmptyState(text: 'Aucun logement à Cotonou pour l’instant.')))
+          const Align(alignment: Alignment.bottomCenter, child: Padding(padding: EdgeInsets.all(24), child: EmptyState(text: 'Aucun logement ici pour l’instant. Essaie une autre ville.')))
         else
           Positioned(
             left: 0,
