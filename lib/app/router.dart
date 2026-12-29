@@ -18,12 +18,13 @@ import '../features/lodging/lodging_routes.dart';
 import '../features/onboarding/presentation/code/code_cubit.dart';
 import '../features/onboarding/presentation/code/code_page.dart';
 import '../features/onboarding/presentation/consent/consent_cubit.dart';
-import '../features/onboarding/presentation/consent/consent_page.dart';
+import '../features/onboarding/presentation/consent/identity_page.dart';
 import '../features/onboarding/presentation/intro/intro_page.dart';
 import '../features/onboarding/presentation/location/location_cubit.dart';
 import '../features/onboarding/presentation/location/location_page.dart';
 import '../features/onboarding/presentation/moods/moods_cubit.dart';
 import '../features/onboarding/presentation/moods/moods_page.dart';
+import '../features/onboarding/presentation/start/start_page.dart';
 import '../features/onboarding/presentation/welcome/phone_cubit.dart';
 import '../features/onboarding/presentation/welcome/welcome_page.dart';
 import '../features/onboarding/presentation/widgets/onboarding_args.dart';
@@ -60,12 +61,10 @@ GoRouter buildRouter({String? initialLocation}) {
           },
         ),
       ),
+      GoRoute(path: '/bienvenue', pageBuilder: (context, state) => _fade(state, const StartPage())),
       GoRoute(
-        path: '/bienvenue',
-        pageBuilder: (context, state) => _fade(
-          state,
-          BlocProvider(create: (_) => PhoneCubit(sl()), child: const WelcomePage()),
-        ),
+        path: '/numero',
+        builder: (context, state) => BlocProvider(create: (_) => PhoneCubit(sl()), child: const WelcomePage()),
       ),
       // RG-61 : connexion demandée au milieu d'une action, en fenêtre plein écran.
       GoRoute(
@@ -78,7 +77,7 @@ GoRouter buildRouter({String? initialLocation}) {
       ),
       GoRoute(
         path: '/code',
-        redirect: (context, state) => state.extra is CodeArgs ? null : '/bienvenue',
+        redirect: (context, state) => state.extra is CodeArgs ? null : '/numero',
         builder: (context, state) {
           final args = state.extra! as CodeArgs;
           return BlocProvider(
@@ -88,20 +87,23 @@ GoRouter buildRouter({String? initialLocation}) {
         },
       ),
       GoRoute(
-        path: '/consentement',
+        path: '/identite',
         builder: (context, state) => BlocProvider(
-          create: (_) => ConsentCubit(sl()),
-          child: ConsentPage(returnTo: state.extra as String?),
+          // Âge et conditions acceptés à l'étape Numéro (RG-01).
+          create: (_) => ConsentCubit(sl(), accepted: true),
+          child: IdentityPage(returnTo: state.extra as String?),
         ),
       ),
+      GoRoute(path: '/consentement', redirect: (context, state) => '/identite'),
       GoRoute(
         path: '/envies',
         builder: (context, state) => BlocProvider(create: (_) => MoodsCubit(sl(), sl())..load(), child: const MoodsPage()),
       ),
       GoRoute(
-        path: '/localisation',
+        path: '/autorisations',
         builder: (context, state) => BlocProvider(create: (_) => LocationCubit(sl(), sl()), child: const LocationPage()),
       ),
+      GoRoute(path: '/localisation', redirect: (context, state) => '/autorisations'),
       // Anciennes adresses (v2), gardées pour les liens et notifications déjà envoyés.
       GoRoute(path: '/decouvrir', redirect: (context, state) => '/fil'),
       GoRoute(path: '/sorties', redirect: (context, state) => '/activites'),

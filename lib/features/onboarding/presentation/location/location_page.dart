@@ -8,22 +8,49 @@ import '../../../../core/adaptive/haptics.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/theme/wami_colors.dart';
 import '../../../../core/theme/wami_text.dart';
-import '../../../../core/widgets/scene_image.dart';
-import '../../../../core/widgets/stagger.dart';
 import '../../../../core/widgets/wami_icon.dart';
 import '../../domain/entities/onboarding_entities.dart';
+import '../widgets/onboarding_scaffold.dart';
 import 'location_cubit.dart';
 
-/// 1.5 Localisation : on explique AVANT la demande du système, puis
-/// « pendant l'utilisation » uniquement. Alternative : choisir sa ville.
-class LocationPage extends StatelessWidget {
+/// 1.6 Autorisations : deux demandes expliquées AVANT celles du système —
+/// la position (pendant l'utilisation seulement) et les notifications.
+/// On peut tout refuser : la ville par défaut est Cotonou.
+class LocationPage extends StatefulWidget {
   const LocationPage({super.key});
 
-  Future<void> _pickCity(BuildContext context) async {
+  @override
+  State<LocationPage> createState() => _LocationPageState();
+}
+
+class _LocationPageState extends State<LocationPage> {
+  bool _notifications = false;
+  bool _leaving = false;
+
+  City get _defaultCity {
+    final cities = context.read<LocationCubit>().cities;
+    return cities.firstWhere((c) => c.id == 'cotonou', orElse: () => cities.first);
+  }
+
+  Future<void> _finish(LocationState s) async {
+    setState(() => _leaving = true);
+    if (s.city == null) {
+      await context.read<LocationCubit>().choose(_defaultCity);
+    } else {
+      _go();
+    }
+  }
+
+  void _go() {
+    WamiHaptics.success(context);
+    context.go('/fil');
+  }
+
+  Future<void> _pickCity() async {
     final cubit = context.read<LocationCubit>();
     final city = await showWamiActionSheet<City>(
       context,
-      title: 'Votre ville',
+      title: 'Ta ville',
       actions: [for (final c in cubit.cities) WamiDialogAction(label: c.name, value: c, isDefault: c.id == 'cotonou')],
     );
     if (city != null) await cubit.choose(city);
@@ -35,155 +62,101 @@ class LocationPage extends StatelessWidget {
     return BlocConsumer<LocationCubit, LocationState>(
       listenWhen: (a, b) => a.city != b.city || a.error != b.error,
       listener: (context, s) {
-        if (s.city != null) {
-          WamiHaptics.success(context);
-          context.go('/fil');
+        if (s.city != null && _leaving) {
+          _go();
+        } else if (s.city != null) {
+          showWamiToast(context, 'Position activée · ${s.city!.name}');
         } else if (s.error != null) {
           showWamiToast(context, s.error!);
         }
       },
       builder: (context, s) {
-        return Scaffold(
-          backgroundColor: c.bg,
-          body: Stack(
-            children: [
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                height: 380,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    const SceneImage(Scene.stage),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Colors.transparent, c.bg],
-                          stops: const [0.5, 1],
-                        ),
-                      ),
-                    ),
-                    const Center(child: _PulsingPin()),
-                  ],
-                ),
+        final cubit = context.read<LocationCubit>();
+        final city = s.city?.name ?? 'Cotonou';
+        return OnboardingScaffold(
+          step: 5,
+          canPop: false,
+          title: 'Deux autorisations, pour bien t’emmener',
+          children: [
+            _Permission(
+              icon: WamiIcons.pin,
+              title: 'Ta position',
+              text: 'Pendant l’utilisation : pour le prix et le temps de trajet vers chaque lieu. Jamais montrée aux autres.',
+              value: s.city != null,
+              busy: s.busy && !_leaving,
+              onChanged: (v) {
+                if (v && s.city == null) cubit.locate();
+              },
+            ),
+            const SizedBox(height: 10),
+            _Permission(
+              icon: WamiIcons.bell,
+              title: 'Notifications',
+              text: 'Ton chauffeur arrive, un ami t’invite, ton événement commence.',
+              value: _notifications,
+              // À brancher : firebase_messaging requestPermission() à l'activation.
+              onChanged: (v) => setState(() => _notifications = v),
+            ),
+            const SizedBox(height: 14),
+            Row(children: [
+              WamiIcon(WamiIcons.gear, size: 14, color: c.muted),
+              const SizedBox(width: 6),
+              Expanded(child: Text('Tu peux tout changer dans Réglages.', style: WamiText.footnote.copyWith(color: c.muted))),
+            ]),
+            if (s.city == null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(onPressed: s.busy ? null : _pickCity, child: Text('Choisir ma ville à la main', style: TextStyle(color: c.tint, fontWeight: FontWeight.w600))),
               ),
-              SafeArea(
-                child: CustomScrollView(
-                  slivers: [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 300, 20, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      StaggerIn(
-                        spacing: 14,
-                        children: [
-                          Text('Activez la localisation', style: WamiText.brandTitle.copyWith(color: c.ink)),
-                          const _Benefit(icon: WamiIcons.compass, title: 'Les sorties autour de vous', text: 'Lieux, événements et amis près de vous'),
-                          const _Benefit(icon: WamiIcons.pin, title: 'Une prise en charge précise', text: 'Le chauffeur vous trouve du premier coup'),
-                          const _Benefit(icon: WamiIcons.lock, title: 'Jamais montrée aux autres', text: 'Vos publications n’affichent pas votre position'),
-                        ],
-                      ),
-                      const Spacer(),
-                      WamiButton(label: 'Autoriser pendant l’utilisation', loading: s.busy, onPressed: context.read<LocationCubit>().locate),
-                      const SizedBox(height: 8),
-                      WamiButton.secondary(label: 'Choisir ma ville à la main', onPressed: s.busy ? null : () => _pickCity(context)),
-                    ],
-                  ),
-                ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          ],
+          bottom: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            WamiButton(label: 'Découvrir $city', loading: _leaving && s.busy, onPressed: s.busy ? null : () => _finish(s)),
+            const SizedBox(height: 4),
+            Center(child: WamiTextLink(label: 'Plus tard', onPressed: () => _finish(s))),
+          ]),
         );
       },
     );
   }
 }
 
-class _Benefit extends StatelessWidget {
-  const _Benefit({required this.icon, required this.title, required this.text});
+class _Permission extends StatelessWidget {
+  const _Permission({required this.icon, required this.title, required this.text, required this.value, required this.onChanged, this.busy = false});
   final String icon;
   final String title;
   final String text;
+  final bool value;
+  final bool busy;
+  final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final c = context.wami;
-    return Row(
-      children: [
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(color: c.bg2, borderRadius: BorderRadius.circular(13)),
-          child: Center(child: WamiIcon(icon, size: 20, color: c.ink)),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.ink)),
-              Text(text, style: WamiText.footnote.copyWith(color: c.muted)),
-            ],
+    return MergeSemantics(
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: value ? WamiColors.accent : c.line, width: value ? 1.5 : 0.5)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(color: WamiColors.accent.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(14)),
+            child: Center(child: WamiIcon(icon, size: 22, color: WamiColors.orange)),
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PulsingPin extends StatefulWidget {
-  const _PulsingPin();
-  @override
-  State<_PulsingPin> createState() => _PulsingPinState();
-}
-
-class _PulsingPinState extends State<_PulsingPin> with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!context.reduceMotion && !_ctrl.isAnimating) _ctrl.repeat();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _ctrl,
-      builder: (context, _) {
-        final v = _ctrl.value;
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              width: 84 + 60 * v,
-              height: 84 + 60 * v,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: WamiColors.accent.withValues(alpha: 0.28 * (1 - v))),
-            ),
-            Container(
-              width: 84,
-              height: 84,
-              decoration: const BoxDecoration(shape: BoxShape.circle, color: WamiColors.accent),
-              child: const Center(child: WamiIcon(WamiIcons.pin, size: 40, strokeWidth: 2, color: WamiColors.nuit)),
-            ),
-          ],
-        );
-      },
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.ink)),
+              const SizedBox(height: 2),
+              Text(text, style: WamiText.footnote.copyWith(color: c.muted)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          busy
+              ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator.adaptive(strokeWidth: 2.4)))
+              : Switch.adaptive(value: value, activeTrackColor: WamiColors.orange, onChanged: onChanged),
+        ]),
+      ),
     );
   }
 }

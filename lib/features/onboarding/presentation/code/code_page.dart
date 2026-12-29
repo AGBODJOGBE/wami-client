@@ -15,7 +15,7 @@ import '../../../../core/widgets/moto_loader.dart';
 import '../../../../core/widgets/stagger.dart';
 import 'code_cubit.dart';
 
-/// 1.2 Code SMS : 6 cases, remplissage automatique du code reçu
+/// 1.3 Code SMS : 6 cases, remplissage automatique du code reçu
 /// (suggestion « Depuis Messages » au-dessus du clavier iPhone, suggestion
 /// du clavier Google sur Android), renvoi après 60 s.
 ///
@@ -55,7 +55,7 @@ class _CodePageState extends State<CodePage> with SingleTickerProviderStateMixin
       final res = s.result!;
       await session.signedIn(res.accessToken, firstName: res.firstName);
       if (res.isNewUser) {
-        router.go('/consentement', extra: widget.returnTo);
+        router.go('/identite', extra: widget.returnTo);
       } else {
         router.go(widget.returnTo ?? '/fil');
       }
@@ -79,9 +79,24 @@ class _CodePageState extends State<CodePage> with SingleTickerProviderStateMixin
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   child: StaggerIn(
                     children: [
-                      const Align(alignment: Alignment.centerLeft, child: WamiBackButton()),
-                      const SizedBox(height: 14),
-                      Text('Entrez le code', style: WamiText.brandTitle.copyWith(color: c.ink)),
+                      Row(children: [
+                        const WamiBackButton(),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Semantics(
+                            label: 'Étape 2 sur 5',
+                            excludeSemantics: true,
+                            child: Row(children: [
+                              for (var i = 1; i <= 5; i++) ...[
+                                if (i > 1) const SizedBox(width: 5),
+                                Expanded(child: Container(height: 4, decoration: BoxDecoration(color: i <= 2 ? WamiColors.accent : c.line, borderRadius: BorderRadius.circular(2)))),
+                              ],
+                            ]),
+                          ),
+                        ),
+                      ]),
+                      const SizedBox(height: 22),
+                      Text('Entre le code', style: WamiText.brandTitle.copyWith(color: c.ink)),
                       const SizedBox(height: 8),
                       Text.rich(
                         TextSpan(
@@ -125,7 +140,7 @@ class _CodePageState extends State<CodePage> with SingleTickerProviderStateMixin
               ),
               if (s.status == CodeStatus.verifying)
                 const Positioned.fill(
-                  child: MotoLoaderOverlay(title: 'Vérification…', subtitle: 'On confirme votre code', accessory: MotoAccessory.pin),
+                  child: MotoLoaderOverlay(title: 'Vérification…', subtitle: 'On confirme ton code', accessory: MotoAccessory.pin),
                 ),
             ],
           ),

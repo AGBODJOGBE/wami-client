@@ -37,9 +37,11 @@ class ProfileRepositoryImpl implements ProfileRepository {
   final KeyValueStore _store;
 
   @override
-  Future<Result<void>> completeProfile({required String firstName, required bool isAdult, required String termsVersion}) {
+  Future<Result<void>> completeProfile({required String firstName, String lastName = '', String? handle, required bool isAdult, required String termsVersion}) {
     return guard(() => _source.updateMe({
           'first_name': firstName,
+          if (lastName.isNotEmpty) 'last_name': lastName,
+          if (handle != null) 'handle': handle,
           'is_adult': isAdult,
           'terms_version': termsVersion,
           'terms_accepted_at': DateTime.now().toUtc().toIso8601String(),

@@ -10,8 +10,9 @@ abstract interface class AuthRepository {
 }
 
 abstract interface class ProfileRepository {
-  /// `PATCH /me` — prénom, déclaration 18 ans et plus, version des conditions acceptée.
-  Future<Result<void>> completeProfile({required String firstName, required bool isAdult, required String termsVersion});
+  /// `PATCH /me` — prénom, nom, pseudo public, déclaration 18 ans et plus,
+  /// version des conditions acceptée.
+  Future<Result<void>> completeProfile({required String firstName, String lastName = '', String? handle, required bool isAdult, required String termsVersion});
 
   /// Les 12 envies proposées.
   Future<Result<List<Mood>>> moods();

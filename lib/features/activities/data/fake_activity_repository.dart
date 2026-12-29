@@ -1,6 +1,5 @@
 import '../../../core/utils/result.dart';
 import '../../../shared/data/fake_catalog.dart';
-import '../../../shared/domain/entities.dart';
 import '../../mobility/domain/mobility.dart';
 import '../domain/activity.dart';
 
