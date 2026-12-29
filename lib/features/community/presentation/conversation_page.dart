@@ -59,8 +59,17 @@ class _ConversationPageState extends State<ConversationPage> {
     final c = context.wami;
     final cv = _c;
     if (cv == null) return const WamiPage(title: 'Message', body: Loading());
+    // Démo : Kevin organise la sortie de groupe g1, son invitation apparaît dans la discussion.
+    final invite = cv.person.id == 'kevin';
     return WamiPage(
       title: cv.person.name,
+      actions: [
+        Semantics(
+          button: true,
+          label: 'Profil de ${cv.person.name}',
+          child: GestureDetector(onTap: () => context.push('/u/${cv.person.id}'), child: Padding(padding: const EdgeInsets.only(right: 8), child: Avatar(cv.person, size: 34))),
+        ),
+      ],
       padBody: false,
       body: Column(
         children: [
@@ -70,9 +79,9 @@ class _ConversationPageState extends State<ConversationPage> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: c.bg2, borderRadius: BorderRadius.circular(18)),
               child: Column(children: [
-                Text('${cv.person.name} veut vous écrire', style: TextStyle(fontWeight: FontWeight.w700, color: c.ink)),
+                Text('${cv.person.name} veut t’écrire', style: TextStyle(fontWeight: FontWeight.w700, color: c.ink)),
                 const SizedBox(height: 4),
-                Text('Acceptez pour répondre et voir les photos. Il ne saura pas que vous avez lu.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.muted)),
+                Text('Accepte pour répondre et voir les photos. Il ne saura pas que tu as lu.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.muted)),
                 const SizedBox(height: 10),
                 Row(children: [
                   Expanded(
@@ -97,17 +106,26 @@ class _ConversationPageState extends State<ConversationPage> {
               controller: _scroll,
               reverse: true,
               padding: const EdgeInsets.all(12),
-              itemCount: cv.messages.length,
+              itemCount: cv.messages.length + 1,
               itemBuilder: (context, i) {
+                if (i == cv.messages.length) {
+                  return Column(children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text('Actif il y a 5 min · Aujourd’hui', style: TextStyle(fontSize: 12, color: c.muted)),
+                    ),
+                    if (invite) const _InviteCard(),
+                  ]);
+                }
                 final m = cv.messages[cv.messages.length - 1 - i];
-                return Align(
+                final bubble = Align(
                   alignment: m.fromMe ? Alignment.centerRight : Alignment.centerLeft,
                   child: Container(
                     constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.75),
                     margin: const EdgeInsets.symmetric(vertical: 3),
                     padding: m.isPhoto ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: m.fromMe ? WamiColors.orange : c.bg2,
+                      color: m.fromMe ? WamiColors.accent : c.bg2,
                       borderRadius: BorderRadius.only(
                         topLeft: const Radius.circular(20),
                         topRight: const Radius.circular(20),
@@ -127,8 +145,15 @@ class _ConversationPageState extends State<ConversationPage> {
                                   )
                                 : const SceneImage(Scene.stage),
                           )
-                        : Text(m.text, style: TextStyle(color: m.fromMe ? Colors.white : c.ink, fontSize: 15.5)),
+                        : Text(m.text, style: TextStyle(color: m.fromMe ? WamiColors.nuit : c.ink, fontSize: 15.5)),
                   ),
+                );
+                return Column(
+                  crossAxisAlignment: m.fromMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  children: [
+                    bubble,
+                    if (m.time.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Text(m.time, style: TextStyle(fontSize: 11, color: c.muted))),
+                  ],
                 );
               },
             ),
@@ -138,6 +163,11 @@ class _ConversationPageState extends State<ConversationPage> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 8, 8),
               child: Row(children: [
+                IconButton(
+                  tooltip: 'Envoyer une photo',
+                  onPressed: cv.isRequest ? null : () => showWamiToast(context, 'Photos : bientôt disponible'),
+                  icon: WamiIcon(WamiIcons.camera, color: c.ink),
+                ),
                 Expanded(
                   child: TextField(
                     controller: _input,
@@ -145,7 +175,7 @@ class _ConversationPageState extends State<ConversationPage> {
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _send(),
                     decoration: InputDecoration(
-                      hintText: cv.isRequest ? 'Acceptez pour répondre' : 'Message…',
+                      hintText: cv.isRequest ? 'Accepte pour répondre' : 'Message…',
                       isDense: true,
                       filled: true,
                       fillColor: c.bg2,
@@ -158,6 +188,43 @@ class _ConversationPageState extends State<ConversationPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Invitation de groupe partagée dans la discussion (5.2).
+class _InviteCard extends StatelessWidget {
+  const _InviteCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.wami;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: c.card,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => context.push('/invitation/g1'),
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: c.line)),
+            child: Row(children: [
+              ClipRRect(borderRadius: BorderRadius.circular(14), child: const SizedBox(width: 60, height: 60, child: SceneImage(Scene.lagoon))),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Invitation · sortie de groupe', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c.muted)),
+                  Text('Ganvié · dim. 9 h', style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
+                  Text('3 / 6 places · ≈ 1 300 F chacun', style: TextStyle(fontSize: 12.5, color: c.muted)),
+                ]),
+              ),
+              WamiIcon(WamiIcons.chev, size: 16, color: c.muted),
+            ]),
+          ),
+        ),
       ),
     );
   }
