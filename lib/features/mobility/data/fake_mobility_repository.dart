@@ -26,10 +26,12 @@ class FakeMobilityRepository implements MobilityRepository {
     final base = place.rideFrom;
     int round(double v) => (v / 50).round() * 50;
     return Ok([
-      if (riders <= 1) RideOption(vehicle: Vehicle.moto, price: base, pickupMinutes: 3),
-      RideOption(vehicle: Vehicle.car, price: round(base * 1.9), pickupMinutes: 6),
-      RideOption(vehicle: Vehicle.comfort, price: round(base * 2.8), pickupMinutes: 8),
-      if (riders > 4) RideOption(vehicle: Vehicle.van, price: round(base * 3.6), pickupMinutes: 12),
+      if (riders <= 1) RideOption(vehicle: Vehicle.moto, price: base, pickupMinutes: 4),
+      if (riders <= 2) RideOption(vehicle: Vehicle.tricycle, price: round(base * 1.5), pickupMinutes: 8),
+      if (riders <= 4) RideOption(vehicle: Vehicle.car, price: round(base * 2.6), pickupMinutes: 5),
+      if (riders <= 4) RideOption(vehicle: Vehicle.comfort, price: round(base * 3.7), pickupMinutes: 7),
+      if (riders <= 4) RideOption(vehicle: Vehicle.vip, price: round(base * 5.8), pickupMinutes: 10),
+      if (riders > 4) RideOption(vehicle: Vehicle.van, price: round(base * 4.5), pickupMinutes: 12),
     ]);
   }
 

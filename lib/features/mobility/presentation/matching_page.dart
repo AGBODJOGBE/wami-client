@@ -8,6 +8,8 @@ import '../../../core/adaptive/haptics.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/wami_colors.dart';
 import '../../../core/theme/wami_text.dart';
+import '../../../core/utils/format.dart';
+import '../../../core/widgets/route_line.dart';
 import '../../../core/widgets/wami_icon.dart';
 import '../domain/mobility.dart';
 
@@ -106,11 +108,37 @@ class _MatchingPageState extends State<MatchingPage> with SingleTickerProviderSt
                   ),
                 ),
                 const SizedBox(height: 24),
-                Text('On cherche un chauffeur', style: WamiText.title2.copyWith(color: c.ink)),
+                Semantics(
+                  liveRegion: true,
+                  child: Text('On cherche ta ${widget.draft.option.vehicle.label.toLowerCase()}…', textAlign: TextAlign.center, style: WamiText.title2.copyWith(color: c.ink)),
+                ),
                 const SizedBox(height: 6),
-                Text('${widget.draft.option.vehicle.label} vers ${widget.draft.place.name}', style: WamiText.callout.copyWith(color: c.muted)),
+                Text(
+                  '3 ${widget.draft.option.vehicle == Vehicle.moto ? 'motos' : 'véhicules'} à moins de 2 min. Ça prend en général moins d’une minute.',
+                  textAlign: TextAlign.center,
+                  style: WamiText.callout.copyWith(color: c.muted),
+                ),
                 const Spacer(),
-                WamiButton.secondary(label: 'Annuler', onPressed: _cancel),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.line, width: 0.5)),
+                  child: Column(children: [
+                    RouteLine(
+                      icon: widget.draft.option.vehicle == Vehicle.moto ? WamiIcons.moto : WamiIcons.car,
+                      from: 'Vèdoko',
+                      meta: '${Fmt.minutes(widget.draft.place.minutes)} · ${Fmt.fcfa(widget.draft.option.price)}',
+                      to: widget.draft.place.name,
+                    ),
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      WamiIcon(WamiIcons.shield, size: 15, color: c.muted),
+                      const SizedBox(width: 6),
+                      Expanded(child: Text('Espèces · prix ferme, sans surprise', style: TextStyle(fontSize: 12.5, color: c.muted))),
+                    ]),
+                  ]),
+                ),
+                const SizedBox(height: 14),
+                WamiButton.secondary(label: 'Annuler la demande', onPressed: _cancel),
               ],
             ),
           ),

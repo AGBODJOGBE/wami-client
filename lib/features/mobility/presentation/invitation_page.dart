@@ -69,28 +69,34 @@ class _InvitationPageState extends State<InvitationPage> {
           Row(children: [
             Avatar(i.organizer, size: 40),
             const SizedBox(width: 10),
-            Expanded(child: Text('${i.organizer.name} vous invite', style: WamiText.headline.copyWith(color: c.ink))),
+            Expanded(child: Text('${i.organizer.name.split(' ').first} t’invite à une sortie de groupe', style: WamiText.headline.copyWith(color: c.ink))),
           ]),
           const SizedBox(height: 8),
-          Text(i.place.name, style: WamiText.brandTitle.copyWith(color: c.ink)),
+          Text('${i.place.name}, ${Fmt.day(i.when).split(' ').first}', style: WamiText.brandTitle.copyWith(color: c.ink)),
           const SizedBox(height: 8),
-          InfoRow(icon: WamiIcons.cal, text: '${Fmt.day(i.when)} · ${Fmt.hour(i.when)}'),
-          InfoRow(icon: WamiIcons.pin, text: 'Rendez-vous : ${i.meetingPoint}'),
-          InfoRow(icon: WamiIcons.car, text: '${i.vehicle.label} · payé à l’arrivée'),
-          InfoRow(icon: WamiIcons.wallet, text: '≈ ${Fmt.fcfa(each)} chacun (${Fmt.fcfa(i.estimate)} au total)'),
-          const SizedBox(height: 12),
-          const SectionTitle('Participants'),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final p in people) Chip(avatar: Avatar(p, size: 24), label: Text(p.id == 'me' ? 'Vous' : p.name)),
-            for (final p in i.pending.where((p) => p.id != 'me')) Chip(avatar: Avatar(p, size: 24), label: Text('${p.name} · en attente')),
-          ]),
+          InfoRow(icon: WamiIcons.cal, text: '${Fmt.day(i.when)} · rendez-vous ${Fmt.hour(i.when)}'),
+          InfoRow(icon: WamiIcons.pin, text: '${i.meetingPoint} (lieu public)'),
+          const SizedBox(height: 10),
+          WamiCard(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                AvatarStack([...people, ...i.pending.where((p) => p.id != 'me')].take(4).toList(), size: 28),
+                const SizedBox(width: 10),
+                Text('${people.length} / ${i.vehicle.seats} places', style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
+              ]),
+              const SizedBox(height: 10),
+              Text('≈ ${Fmt.fcfa(each)} chacun, payé à l’arrivée', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: WamiColors.orange)),
+              const SizedBox(height: 4),
+              Text('Le prix se divise entre ceux qui font vraiment la course. Si tu ne viens pas, tu ne paies rien.', style: TextStyle(fontSize: 13, color: c.muted)),
+            ]),
+          ),
           if (_answer != null) ...[
             const SizedBox(height: 16),
             WamiCard(
               child: Row(children: [
                 WamiIcon(_answer! ? WamiIcons.check : WamiIcons.x, color: _answer! ? const Color(0xFF2E9E6A) : WamiColors.orange),
                 const SizedBox(width: 10),
-                Expanded(child: Text(_answer! ? 'Vous êtes inscrit. Rendez-vous au point de rencontre.' : 'Réponse envoyée. ${i.organizer.name.split(' ').first} est prévenu.', style: TextStyle(color: c.ink))),
+                Expanded(child: Text(_answer! ? 'Tu es inscrit. Rendez-vous au point de rencontre.' : 'Réponse envoyée. ${i.organizer.name.split(' ').first} est prévenu.', style: TextStyle(color: c.ink))),
               ]),
             ),
           ],

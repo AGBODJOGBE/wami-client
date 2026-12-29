@@ -3,11 +3,22 @@ import 'package:equatable/equatable.dart';
 import '../../../core/utils/result.dart';
 import '../../../shared/domain/entities.dart';
 
-enum Vehicle { moto, car, comfort, van }
+/// Gamme v4 : moto, tricycle, standard, confort, VIP ; minibus au-delà de 4.
+enum Vehicle { moto, tricycle, car, comfort, vip, van }
 
 extension VehicleLabel on Vehicle {
-  String get label => switch (this) { Vehicle.moto => 'Moto', Vehicle.car => 'Voiture', Vehicle.comfort => 'Confort', Vehicle.van => 'Minibus' };
-  int get seats => switch (this) { Vehicle.moto => 1, Vehicle.car => 4, Vehicle.comfort => 4, Vehicle.van => 8 };
+  String get label => switch (this) {
+        Vehicle.moto => 'Moto',
+        Vehicle.tricycle => 'Tricycle',
+        Vehicle.car => 'Standard',
+        Vehicle.comfort => 'Confort',
+        Vehicle.vip => 'VIP',
+        Vehicle.van => 'Minibus',
+      };
+  int get seats => switch (this) { Vehicle.moto => 1, Vehicle.tricycle => 2, Vehicle.car => 4, Vehicle.comfort => 4, Vehicle.vip => 4, Vehicle.van => 8 };
+
+  /// Précision affichée après les places (« clim »).
+  String? get extra => switch (this) { Vehicle.comfort => 'clim', Vehicle.vip => 'berline, clim', _ => null };
 }
 
 class RideOption extends Equatable {

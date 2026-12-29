@@ -7,6 +7,7 @@ import '../../../core/adaptive/haptics.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/wami_colors.dart';
 import '../../../core/theme/wami_text.dart';
+import '../../../core/utils/format.dart';
 import '../../../core/utils/phone.dart';
 import '../../../core/widgets/city_map.dart';
 import '../../../core/widgets/common.dart';
@@ -42,7 +43,7 @@ class _RidePageState extends State<RidePage> with SingleTickerProviderStateMixin
   }
 
   Future<void> _sos() async {
-    final ok = await showWamiAlert<bool>(context, title: 'Besoin d’aide ?', message: 'WAMI prévient le support et partage votre position avec vos contacts d’urgence.', actions: const [
+    final ok = await showWamiAlert<bool>(context, title: 'Besoin d’aide ?', message: 'WAMI prévient le support et partage ta position avec tes contacts de confiance.', actions: const [
       WamiDialogAction(label: 'Annuler', value: false),
       WamiDialogAction(label: 'Alerter', value: true, isDestructive: true),
     ]);
@@ -147,6 +148,24 @@ class _RidePageState extends State<RidePage> with SingleTickerProviderStateMixin
                   ],
                 ),
                 const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: c.bg2, borderRadius: BorderRadius.circular(16)),
+                  child: Column(children: [
+                    Row(children: [
+                      _Detail('Course', r.id.length > 10 ? 'W-${r.id.substring(r.id.length - 5)}' : r.id),
+                      _Detail('Départ', 'Vèdoko'),
+                      _Detail('Arrivée', r.place.name),
+                    ]),
+                    const SizedBox(height: 8),
+                    Row(children: [
+                      _Detail('Véhicule', r.option.vehicle.label),
+                      _Detail('Prix', Fmt.fcfa(r.option.price)),
+                      const _Detail('Paiement', 'Espèces'),
+                    ]),
+                  ]),
+                ),
+                const SizedBox(height: 6),
                 Row(
                   children: [
                     Expanded(child: _Action(icon: WamiIcons.phone, label: 'Appeler', onTap: () => callNumber(context, '+229 01 97 00 00 00'))),
@@ -197,6 +216,23 @@ class _Action extends StatelessWidget {
           Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: c.ink)),
         ]),
       ),
+    );
+  }
+}
+
+class _Detail extends StatelessWidget {
+  const _Detail(this.label, this.value);
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.wami;
+    return Expanded(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: TextStyle(fontSize: 11.5, color: c.muted)),
+        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: c.ink)),
+      ]),
     );
   }
 }
