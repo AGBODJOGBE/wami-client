@@ -11,6 +11,7 @@ import '../../../core/theme/wami_text.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/utils/load_cubit.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/route_line.dart';
 import '../../../core/widgets/photo_header_page.dart';
 import '../../../core/widgets/qty_stepper.dart';
 import '../../../core/widgets/wami_icon.dart';
@@ -19,9 +20,8 @@ import '../../../shared/data/fake_catalog.dart';
 import '../../../shared/domain/entities.dart';
 import '../../../shared/domain/payment.dart';
 import 'go_to_place.dart';
-import 'widgets/go_button.dart';
 
-/// 2.5 Événement : dates, lieu, pass (quantités), achat, Y aller.
+/// 3.3 Événement : dates, lieu, pass (quantités), achat, Y aller.
 /// La vente de pass suppose un accord avec l'organisateur (à valider).
 class EventPage extends StatefulWidget {
   const EventPage({super.key});
@@ -68,7 +68,11 @@ class _EventPageState extends State<EventPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Tag(e.kind, onPhoto: true),
+              Row(children: [
+                Tag(e.kind, onPhoto: true),
+                const SizedBox(width: 8),
+                Text(e.venue, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+              ]),
               const SizedBox(height: 8),
               Text(e.name, style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700)),
               Text('${Fmt.range(e.start, e.end)} · ${Fmt.hour(e.start)}', style: const TextStyle(color: Colors.white, fontSize: 15)),
@@ -78,16 +82,21 @@ class _EventPageState extends State<EventPage> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               sliver: SliverList.list(children: [
+                Row(children: [
+                  AvatarStack(Demo.people.where((p) => p.id != Demo.me.id).take(3).toList(), size: 26),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text('${Fmt.thousands(e.going)} personnes y vont, dont des gens que tu suis', style: TextStyle(fontSize: 13, color: c.muted))),
+                ]),
+                const SizedBox(height: 12),
                 Text(e.description, style: WamiText.body.copyWith(color: c.ink, height: 1.45)),
                 const SizedBox(height: 8),
                 InfoRow(
                   icon: WamiIcons.pin,
-                  text: e.venue,
+                  text: '${e.venue} · ${Fmt.minutes(place.minutes)} en moto',
                   trailing: TextButton(onPressed: () => context.push('/lieu/${place.id}'), child: Text('Le lieu', style: TextStyle(color: c.tint))),
                 ),
                 InfoRow(icon: WamiIcons.cal, text: '${Fmt.day(e.start)} → ${Fmt.day(e.end)}'),
                 InfoRow(icon: WamiIcons.flag, text: 'Organisé par ${e.organizer}'),
-                InfoRow(icon: WamiIcons.users, text: '${Fmt.thousands(e.going)} personnes y vont'),
                 const SizedBox(height: 8),
                 const SectionTitle('Pass'),
                 for (final t in e.tickets)
@@ -110,11 +119,15 @@ class _EventPageState extends State<EventPage> {
                       ),
                     ),
                   ),
+                Text('Paiement Mobile Money ou solde WAMI. Billet QR valable hors connexion.', style: TextStyle(fontSize: 12.5, color: c.muted)),
+                const SizedBox(height: 16),
+                Text('Pour y aller', style: WamiText.headline.copyWith(color: c.ink)),
                 const SizedBox(height: 8),
-                Row(children: [
-                  Expanded(child: Text('Pour y aller', style: WamiText.headline.copyWith(color: c.ink))),
-                  GoButton(price: place.rideFrom, onTap: () => goToPlace(context, place.id, returnTo: '/evenement/${e.id}')),
-                ]),
+                InkWell(
+                  onTap: () => goToPlace(context, place.id, returnTo: '/evenement/${e.id}'),
+                  child: RouteLine(icon: WamiIcons.moto, meta: '${Fmt.minutes(place.minutes)} · ≈ ${Fmt.fcfa(place.rideFrom)}', to: place.name),
+                ),
+                const SizedBox(height: 24),
               ]),
             ),
           ],
@@ -126,7 +139,7 @@ class _EventPageState extends State<EventPage> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(count == 0 ? 'Choisissez vos pass' : '$count pass', style: TextStyle(color: c.muted, fontSize: 13)),
+                      Text(count == 0 ? 'Choisis tes pass' : '$count pass', style: TextStyle(color: c.muted, fontSize: 13)),
                       Text(Fmt.fcfa(_total(e)), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: c.ink)),
                     ],
                   ),

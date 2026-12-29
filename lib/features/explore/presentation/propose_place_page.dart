@@ -7,12 +7,13 @@ import '../../../core/adaptive/haptics.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/wami_colors.dart';
 import '../../../core/theme/wami_text.dart';
+import '../../../core/widgets/city_map.dart';
 import '../../../core/widgets/wami_field.dart';
 import '../../../core/widgets/wami_icon.dart';
 import '../../../core/widgets/wami_page.dart';
 import '../../../shared/domain/entities.dart';
 
-/// 3.4 Proposer un lieu : photos, nom, catégorie, adresse, description.
+/// 3.5 Proposer un lieu : photos, nom, catégorie, adresse, description.
 /// Envoyé à la modération (`POST /place-proposals`), publié après validation.
 class ProposePlacePage extends StatefulWidget {
   const ProposePlacePage({super.key});
@@ -47,7 +48,7 @@ class _ProposePlacePageState extends State<ProposePlacePage> {
     await showWamiAlert<void>(
       context,
       title: 'Merci !',
-      message: 'Votre proposition est envoyée. Vous serez prévenu dès qu’elle est publiée (sous 48 h en général).',
+      message: 'Ta proposition est envoyée. Tu seras prévenu dès qu’elle est publiée (sous 48 h en général), avec 20 points en plus.',
       actions: const [WamiDialogAction(label: 'OK', value: null, isDefault: true)],
     );
     if (mounted) context.pop();
@@ -105,12 +106,27 @@ class _ProposePlacePageState extends State<ProposePlacePage> {
                 showCheckmark: false,
                 onSelected: (_) => setState(() => _kind = k),
                 shape: const StadiumBorder(),
-                selectedColor: c.ink,
-                labelStyle: TextStyle(color: _kind == k ? c.bg : c.ink, fontWeight: FontWeight.w600),
+                selectedColor: WamiColors.nuit,
+                labelStyle: TextStyle(color: _kind == k ? Colors.white : c.ink, fontWeight: FontWeight.w700),
               ),
           ]),
           const SizedBox(height: 12),
-          WamiField(controller: _address, prefix: WamiIcon(WamiIcons.pin, size: 20, color: c.ink), hint: 'Quartier, repère', semanticLabel: 'Adresse', onChanged: (_) => setState(() {})),
+          Text('Où ?', style: WamiText.footnote.copyWith(color: c.muted)),
+          const SizedBox(height: 8),
+          // À brancher : vraie carte avec épingle déplaçable (google_maps_flutter).
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: SizedBox(
+              height: 140,
+              child: CityMap(children: const [
+                MapMarker(at: Offset(.5, .45), size: Size(44, 44), child: WamiIcon(WamiIcons.pin, size: 40, color: WamiColors.orange)),
+              ]),
+            ),
+          ),
+          const SizedBox(height: 8),
+          WamiField(controller: _address, prefix: WamiIcon(WamiIcons.pin, size: 20, color: c.ink), hint: 'Quartier, ville (ex. Djègbadji, Ouidah)', semanticLabel: 'Adresse', onChanged: (_) => setState(() {})),
+          const SizedBox(height: 4),
+          Text('Déplace l’épingle si besoin.', style: WamiText.caption.copyWith(color: c.muted)),
           const SizedBox(height: 12),
           TextField(
             controller: _about,
@@ -123,6 +139,11 @@ class _ProposePlacePageState extends State<ProposePlacePage> {
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
             ),
           ),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const WamiIcon(WamiIcons.gift, size: 16, color: WamiColors.orange),
+            const SizedBox(width: 8),
+            Expanded(child: Text('L’équipe WAMI vérifie sous 48 h. +20 points si le lieu est publié.', style: WamiText.footnote.copyWith(color: c.muted))),
+          ]),
           const SizedBox(height: 90),
         ],
       ),

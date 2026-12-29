@@ -11,6 +11,7 @@ import '../../../core/theme/wami_text.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/utils/load_cubit.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/crowd_bars.dart';
 import '../../../core/widgets/photo_header_page.dart';
 import '../../../core/widgets/route_line.dart';
 import '../../../core/widgets/scene_image.dart';
@@ -45,13 +46,19 @@ class PlacePage extends StatelessWidget {
           }
         }
         final actions = placeActions(place, eventOnSale: event != null);
+        // Heure de pointe de la soirée (16 h à minuit).
+        var peak = 0;
+        for (var i = 1; i < place.crowdByHour.length; i++) {
+          if (place.crowdByHour[i] > place.crowdByHour[peak]) peak = i;
+        }
+        final friends = posts.map((p) => p.author).where((p) => p.id != Demo.me.id).toSet().toList();
         return PhotoHeaderPage(
           scene: place.scene,
           actions: [
             WamiBarAction(icon: WamiIcons.share, label: 'Partager', onTap: () => showWamiToast(context, 'Lien copié')),
             WamiBarAction(icon: WamiIcons.star, label: 'Ajouter à mes envies', onTap: () {
               WamiHaptics.tap(context);
-              showWamiToast(context, 'Ajouté à vos envies');
+              showWamiToast(context, 'Ajouté à tes envies');
             }),
           ],
           overlay: Column(
@@ -59,18 +66,43 @@ class PlacePage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(place.name, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              Wrap(spacing: 6, runSpacing: 6, children: [
-                Tag(place.kind.label, onPhoto: true),
-                Tag(Fmt.minutes(place.minutes), icon: WamiIcons.clock, onPhoto: true),
-                Tag(place.crowdAt(hour).label, onPhoto: true),
-              ]),
+              const SizedBox(height: 4),
+              Text(
+                '${place.kind.label} · ${place.area} · ${Fmt.thousands(place.visitedBy)} visites confirmées',
+                style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600),
+              ),
             ],
           ),
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               sliver: SliverList.list(children: [
+                Row(children: [
+                  CrowdBars(level: place.crowdLevelAt(hour)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${place.crowdAt(hour).label} ce soir · pic vers ${16 + peak} h',
+                      style: TextStyle(fontWeight: FontWeight.w800, color: c.ink),
+                    ),
+                  ),
+                ]),
+                if (friends.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Row(children: [
+                    AvatarStack(friends.take(3).toList(), size: 24),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        friends.length == 1
+                            ? '${friends.first.name.split(' ').first} y est allé'
+                            : '${friends.first.name.split(' ').first} et ${friends.length - 1} personne${friends.length > 2 ? 's' : ''} que tu suis y sont allés',
+                        style: TextStyle(fontSize: 13, color: c.muted),
+                      ),
+                    ),
+                  ]),
+                ],
+                const SizedBox(height: 14),
                 _ActionGrid(place: place, actions: actions, event: event),
                 const SizedBox(height: 14),
                 RouteLine(icon: WamiIcons.moto, meta: '${Fmt.minutes(place.minutes)} · ≈ ${Fmt.fcfa(place.rideFrom)}', to: place.name),
@@ -80,7 +112,6 @@ class PlacePage extends StatelessWidget {
                 InfoRow(icon: WamiIcons.pin, text: place.area),
                 if (place.hours != null) InfoRow(icon: WamiIcons.clock, text: place.hours!),
                 if (place.entry != null) InfoRow(icon: WamiIcons.ticket, text: place.entry!),
-                InfoRow(icon: WamiIcons.users, text: '${Fmt.thousands(place.visitedBy)} personnes y sont allées'),
                 if (place.businessId != null)
                   InfoRow(
                     icon: WamiIcons.food,
@@ -100,13 +131,13 @@ class PlacePage extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverGrid.count(
                   crossAxisCount: 3,
-                  mainAxisSpacing: 4,
-                  crossAxisSpacing: 4,
+                  mainAxisSpacing: 6,
+                  crossAxisSpacing: 6,
                   children: [
                     for (final p in posts)
                       GestureDetector(
-                        onTap: () => context.push('/immersif/${p.id}'),
-                        child: ClipRRect(borderRadius: BorderRadius.circular(8), child: SceneImage(p.scene)),
+                        onTap: () => context.push('/publication/${p.id}'),
+                        child: ClipRRect(borderRadius: BorderRadius.circular(14), child: SceneImage(p.scene)),
                       ),
                   ],
                 ),
