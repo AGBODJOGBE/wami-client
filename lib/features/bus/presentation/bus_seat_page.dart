@@ -7,11 +7,13 @@ import '../../../core/adaptive/dialogs.dart';
 import '../../../core/adaptive/haptics.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/wami_colors.dart';
+import '../../../core/utils/format.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/wami_icon.dart';
 import '../../../core/widgets/wami_page.dart';
 import '../domain/bus.dart';
 
-/// 5.2 Choix de la place : plan du bus 2 + 2, place libre / prise / choisie.
+/// 6.3 Choix de la place : plan du bus 2 + 2, place libre / prise / choisie.
 class BusSeatPage extends StatefulWidget {
   const BusSeatPage({super.key, required this.tripId});
   final String tripId;
@@ -46,17 +48,19 @@ class _BusSeatPageState extends State<BusSeatPage> {
   Widget build(BuildContext context) {
     final c = context.wami;
     final seats = _seats;
+    final trip = _repo.trip(widget.tripId);
     return WamiPage(
-      title: 'Votre place',
+      title: 'Choisis ta place',
       body: seats == null
           ? const Loading()
           : ListView(
               children: [
-                const SizedBox(height: 8),
+                if (trip != null) Text('${trip.company} · ${Fmt.hour(trip.depart)} · ${trip.station}', style: TextStyle(color: c.muted)),
+                const SizedBox(height: 12),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   _Legend(color: c.bg2, label: 'Libre'),
-                  _Legend(color: c.line, label: 'Prise'),
-                  const _Legend(color: WamiColors.orange, label: 'Votre place'),
+                  _Legend(color: c.line, label: 'Occupée'),
+                  const _Legend(color: WamiColors.accent, label: 'Ta place'),
                 ]),
                 const SizedBox(height: 16),
                 Center(
@@ -65,7 +69,11 @@ class _BusSeatPageState extends State<BusSeatPage> {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(borderRadius: BorderRadius.circular(32), border: Border.all(color: c.line, width: 2)),
                     child: Column(children: [
-                      Align(alignment: Alignment.centerRight, child: Text('Avant', style: TextStyle(fontSize: 12, color: c.muted))),
+                      Row(children: [
+                        WamiIcon(WamiIcons.user, size: 16, color: c.muted),
+                        const Spacer(),
+                        Text('Avant du bus', style: TextStyle(fontSize: 12, color: c.muted)),
+                      ]),
                       const SizedBox(height: 8),
                       for (var row = 0; row < 10; row++)
                         Padding(
@@ -84,7 +92,20 @@ class _BusSeatPageState extends State<BusSeatPage> {
                 const SizedBox(height: 90),
               ],
             ),
-      bottom: WamiButton(label: _chosen == null ? 'Choisissez une place' : 'Place $_chosen · Continuer', loading: _holding, onPressed: _chosen == null ? null : _continue),
+      bottom: Row(children: [
+        Expanded(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+              _chosen == null ? 'Touche une place libre' : 'Place $_chosen${trip == null ? '' : ' · ${trip.from} → ${trip.to}'}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, color: c.muted),
+            ),
+            if (trip != null) Text(Fmt.fcfa(trip.price), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: c.ink)),
+          ]),
+        ),
+        WamiButton(label: 'Continuer', expand: false, loading: _holding, onPressed: _chosen == null ? null : _continue),
+      ]),
     );
   }
 
@@ -105,9 +126,9 @@ class _BusSeatPageState extends State<BusSeatPage> {
         child: AspectRatio(
           aspectRatio: 1,
           child: Container(
-            decoration: BoxDecoration(color: mine ? WamiColors.orange : (s.free ? c.bg2 : c.line), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: mine ? WamiColors.accent : (s.free ? c.bg2 : c.line), borderRadius: BorderRadius.circular(10)),
             alignment: Alignment.center,
-            child: ExcludeSemantics(child: Text('${s.number}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: mine ? Colors.white : (s.free ? c.ink : c.muted)))),
+            child: ExcludeSemantics(child: Text('${s.number}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: mine ? WamiColors.nuit : (s.free ? c.ink : c.muted)))),
           ),
         ),
       ),

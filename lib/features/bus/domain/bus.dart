@@ -84,6 +84,8 @@ class BusLive extends Equatable {
 abstract interface class BusRepository {
   List<String> cities();
   Future<Result<List<BusTrip>>> search({required String from, required String to, required DateTime day});
+  /// Un trajet déjà trouvé par [search] (null s'il n'est plus proposé).
+  BusTrip? trip(String tripId);
   Future<Result<List<BusSeat>>> seats(String tripId);
   Future<Result<BusHold>> hold(String tripId, int seat);
   Future<Result<BusTicket>> ticket(String id);

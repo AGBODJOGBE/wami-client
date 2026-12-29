@@ -12,12 +12,12 @@ class FakeBusRepository implements BusRepository {
   final DateTime _started = DateTime.now();
 
   @override
-  List<String> cities() => const ['Cotonou', 'Porto-Novo', 'Bohicon', 'Parakou', 'Natitingou', 'Djougou', 'Lomé'];
+  List<String> cities() => const ['Cotonou', 'Porto-Novo', 'Bohicon', 'Parakou', 'Natitingou', 'Djougou', 'Lomé', 'Lagos', 'Niamey'];
 
   @override
   Future<Result<List<BusTrip>>> search({required String from, required String to, required DateTime day}) async {
     await Future<void>.delayed(latency);
-    if (from == to) return const Err(ValidationFailure('Choisissez deux villes différentes.'));
+    if (from == to) return const Err(ValidationFailure('Choisis deux villes différentes.'));
     final base = DateTime(day.year, day.month, day.day);
     final hours = from == 'Cotonou' && to == 'Parakou' ? 8 : 4;
     final price = hours * 1000 + 1000;
@@ -31,6 +31,9 @@ class FakeBusRepository implements BusRepository {
     }
     return Ok(list);
   }
+
+  @override
+  BusTrip? trip(String tripId) => _trips[tripId];
 
   @override
   Future<Result<List<BusSeat>>> seats(String tripId) async {

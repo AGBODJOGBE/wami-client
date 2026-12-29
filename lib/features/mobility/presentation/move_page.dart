@@ -23,9 +23,9 @@ class MovePage extends StatelessWidget {
     final modes = [
       (WamiIcons.moto, 'En ville', 'Moto, auto', () => context.push('/recherche')),
       (WamiIcons.bus, 'Entre villes', 'Bus Bénin', () => context.push('/bus')),
-      (WamiIcons.box, 'Colis', 'En ville, ville à ville', () => context.push('/livraison')),
-      (WamiIcons.food, 'Repas', 'Maquis, restaurants', () => context.push('/livraison?mode=repas')),
-      (WamiIcons.bed, 'Logement', 'Hôtels, apparts', () => context.push('/hebergement')),
+      (WamiIcons.box, 'Colis', 'Dans l’heure', () => context.push('/livraison')),
+      (WamiIcons.food, 'Repas', 'Livré chez toi', () => context.push('/livraison?mode=repas')),
+      (WamiIcons.bed, 'Logement', 'Hôtels, villas', () => context.push('/hebergement')),
       (WamiIcons.users, 'En groupe', 'Prix divisé', () => context.push('/groupe')),
     ];
     return WamiPage(
@@ -51,7 +51,9 @@ class MovePage extends StatelessWidget {
           Wrap(spacing: 8, runSpacing: 8, children: [
             ActionChip(avatar: const WamiIcon(WamiIcons.clock, size: 16), label: const Text('Plus tard'), shape: const StadiumBorder(), onPressed: () => context.push('/sortie')),
             ActionChip(avatar: const WamiIcon(WamiIcons.home, size: 16), label: const Text('Maison'), shape: const StadiumBorder(), onPressed: () => context.push('/recherche')),
-            ActionChip(avatar: const WamiIcon(WamiIcons.work, size: 16), label: const Text('Travail'), shape: const StadiumBorder(), onPressed: () => context.push('/recherche')),
+            ActionChip(avatar: const WamiIcon(WamiIcons.work, size: 16), label: const Text('Bureau'), shape: const StadiumBorder(), onPressed: () => context.push('/recherche')),
+            ActionChip(avatar: const WamiIcon(WamiIcons.pin, size: 16), label: const Text('Fidjrossè'), shape: const StadiumBorder(), onPressed: () => goToPlace(context, 'fidjrosse', returnTo: '/partir')),
+            ActionChip(avatar: const WamiIcon(WamiIcons.pin, size: 16), label: const Text('Haie Vive'), shape: const StadiumBorder(), onPressed: () => goToPlace(context, 'saveurs', returnTo: '/partir')),
           ]),
           const SizedBox(height: 16),
           GridView.count(

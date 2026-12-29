@@ -2,17 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/adaptive/buttons.dart';
 import '../../../core/adaptive/dialogs.dart';
 import '../../../core/adaptive/pickers.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/wami_colors.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/qty_stepper.dart';
 import '../../../core/widgets/wami_icon.dart';
 import '../../../core/widgets/wami_page.dart';
 import '../domain/bus.dart';
 
-/// 5.1 Bus Bénin : départ, arrivée, date, puis les trajets des compagnies.
+/// 6.1 Bus entre villes : départ, arrivée, date, passagers ; destinations
+/// hors du Bénin ; trajet récent. Les départs s'affichent à l'écran suivant.
 class BusSearchPage extends StatefulWidget {
   const BusSearchPage({super.key});
 
@@ -24,144 +27,165 @@ class _BusSearchPageState extends State<BusSearchPage> {
   final _repo = GetIt.I<BusRepository>();
   String _from = 'Cotonou';
   String _to = 'Parakou';
-  DateTime _day = DateTime.now().add(const Duration(days: 1));
-  bool _cheapest = false;
-  List<BusTrip>? _trips;
-  String? _error;
+  late DateTime _day = _today.add(const Duration(days: 1));
+  int _passengers = 1;
 
-  @override
-  void initState() {
-    super.initState();
-    _search();
+  DateTime get _today {
+    final n = DateTime.now();
+    return DateTime(n.year, n.month, n.day);
   }
 
-  Future<void> _search() async {
-    setState(() {
-      _trips = null;
-      _error = null;
-    });
-    final r = await _repo.search(from: _from, to: _to, day: _day);
-    if (!mounted) return;
-    r.fold((f) => setState(() => _error = f.message), (list) => setState(() => _trips = list));
-  }
+  bool _same(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
   Future<void> _pickCity(bool from) async {
-    final city = await showWamiActionSheet<String>(context, title: from ? 'Départ' : 'Arrivée', actions: [for (final c in _repo.cities()) WamiDialogAction(label: c, value: c, isDefault: c == (from ? _from : _to))]);
+    final city = await showWamiActionSheet<String>(context, title: from ? 'Départ' : 'Arrivée', actions: [
+      for (final c in _repo.cities()) WamiDialogAction(label: c, value: c, isDefault: c == (from ? _from : _to)),
+    ]);
     if (city == null) return;
-    setState(() {
-      if (from) {
-        _from = city;
-      } else {
-        _to = city;
-      }
-    });
-    await _search();
+    setState(() => from ? _from = city : _to = city);
+  }
+
+  void _show() {
+    if (_from == _to) {
+      showWamiToast(context, 'Choisis deux villes différentes.');
+      return;
+    }
+    context.push(Uri(path: '/bus/departs', queryParameters: {
+      'de': _from,
+      'a': _to,
+      'jour': '${_day.millisecondsSinceEpoch}',
+      'n': '$_passengers',
+    }).toString());
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.wami;
-    final trips = [...?_trips]..sort((a, b) => _cheapest ? a.price.compareTo(b.price) : a.depart.compareTo(b.depart));
-    final today = DateTime.now();
+    final weekend = _today.add(Duration(days: (DateTime.saturday - _today.weekday) % 7 == 0 ? 7 : (DateTime.saturday - _today.weekday) % 7));
+    final days = [('Aujourd’hui', _today), ('Demain', _today.add(const Duration(days: 1))), (Fmt.day(weekend), weekend)];
+    final custom = !days.any((d) => _same(d.$2, _day));
     return WamiPage(
-      title: 'Bus Bénin',
+      title: 'Bus entre villes',
       body: ListView(
         children: [
           const SizedBox(height: 8),
           WamiCard(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(children: [
-                    InkWell(onTap: () => _pickCity(true), child: InfoRow(icon: WamiIcons.pin, text: _from)),
-                    const Divider(),
-                    InkWell(onTap: () => _pickCity(false), child: InfoRow(icon: WamiIcons.flag, text: _to)),
-                  ]),
-                ),
-                IconButton(
-                  tooltip: 'Inverser',
-                  onPressed: () {
-                    setState(() {
-                      final t = _from;
-                      _from = _to;
-                      _to = t;
-                    });
-                    _search();
-                  },
-                  icon: WamiIcon(WamiIcons.swap, color: c.ink),
-                ),
-              ],
-            ),
+            child: Row(children: [
+              Expanded(
+                child: Column(children: [
+                  _City(label: 'Départ', value: _from, onTap: () => _pickCity(true)),
+                  Divider(height: 18, color: c.line),
+                  _City(label: 'Arrivée', value: _to, onTap: () => _pickCity(false)),
+                ]),
+              ),
+              IconButton.filledTonal(
+                tooltip: 'Inverser départ et arrivée',
+                onPressed: () => setState(() {
+                  final t = _from;
+                  _from = _to;
+                  _to = t;
+                }),
+                icon: WamiIcon(WamiIcons.swap, color: c.ink),
+              ),
+            ]),
           ),
-          const SizedBox(height: 10),
-          Wrap(spacing: 8, children: [
-            for (final (label, d) in [('Aujourd’hui', today), ('Demain', today.add(const Duration(days: 1)))])
+          const SizedBox(height: 18),
+          const SectionTitle('Quand ?'),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final (label, d) in days)
               ChoiceChip(
                 label: Text(label),
-                selected: _day.day == d.day && _day.month == d.month,
+                selected: _same(_day, d),
                 showCheckmark: false,
-                onSelected: (_) {
-                  setState(() => _day = d);
-                  _search();
-                },
+                onSelected: (_) => setState(() => _day = d),
                 shape: const StadiumBorder(),
+                selectedColor: WamiColors.nuit,
+                labelStyle: TextStyle(fontWeight: FontWeight.w700, color: _same(_day, d) ? Colors.white : c.ink),
               ),
-            ActionChip(
-              avatar: WamiIcon(WamiIcons.cal, size: 16, color: c.ink),
-              label: Text(Fmt.day(_day)),
-              shape: const StadiumBorder(),
-              onPressed: () async {
+            ChoiceChip(
+              avatar: WamiIcon(WamiIcons.cal, size: 16, color: custom ? Colors.white : c.ink),
+              label: Text(custom ? Fmt.day(_day) : 'Autre date'),
+              selected: custom,
+              showCheckmark: false,
+              onSelected: (_) async {
                 final d = await pickWamiDateTime(context, initial: _day);
-                if (d == null) return;
-                setState(() => _day = d);
-                await _search();
+                if (d != null) setState(() => _day = DateTime(d.year, d.month, d.day));
               },
+              shape: const StadiumBorder(),
+              selectedColor: WamiColors.nuit,
+              labelStyle: TextStyle(fontWeight: FontWeight.w700, color: custom ? Colors.white : c.ink),
             ),
           ]),
-          const SizedBox(height: 6),
-          Row(children: [
-            Text('Trier : ', style: TextStyle(color: c.muted)),
-            ChoiceChip(label: const Text('Plus tôt'), selected: !_cheapest, showCheckmark: false, onSelected: (_) => setState(() => _cheapest = false), shape: const StadiumBorder()),
-            const SizedBox(width: 8),
-            ChoiceChip(label: const Text('Moins cher'), selected: _cheapest, showCheckmark: false, onSelected: (_) => setState(() => _cheapest = true), shape: const StadiumBorder()),
-          ]),
-          const SizedBox(height: 10),
-          if (_error != null) EmptyState(text: _error!) else if (_trips == null) const Loading(),
-          for (final t in trips)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: WamiCard(
-                onTap: () => context.push('/bus/places/${t.id}'),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      Text(t.company, style: TextStyle(fontWeight: FontWeight.w700, color: c.ink)),
-                      const Spacer(),
-                      Text(Fmt.fcfa(t.price), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: c.ink)),
-                    ]),
-                    const SizedBox(height: 8),
-                    Row(children: [
-                      Text(Fmt.hour(t.depart), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink)),
-                      Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: Column(children: [
-                        Text(Fmt.minutes(t.duration.inMinutes), style: TextStyle(fontSize: 12, color: c.muted)),
-                        Divider(color: c.line, thickness: 1.5),
-                      ]))),
-                      Text(Fmt.hour(t.arrive), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink)),
-                    ]),
-                    const SizedBox(height: 6),
-                    Wrap(spacing: 6, runSpacing: 6, children: [
-                      Tag(t.station),
-                      for (final a in t.amenities) Tag(a),
-                      Tag(t.seatsLeft < 5 ? 'Plus que ${t.seatsLeft} places' : '${t.seatsLeft} places', color: t.seatsLeft < 5 ? WamiColors.orange : null),
-                    ]),
-                  ],
-                ),
+          const SizedBox(height: 18),
+          WamiCard(
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Passagers', style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
+                  Text('Adultes et enfants de plus de 5 ans', style: TextStyle(fontSize: 12.5, color: c.muted)),
+                ]),
               ),
-            ),
-          const SizedBox(height: 24),
+              QtyStepper(value: _passengers, max: 6, label: 'Passagers', onChanged: (v) => setState(() => _passengers = v < 1 ? 1 : v)),
+            ]),
+          ),
+          const SizedBox(height: 18),
+          const SectionTitle('Aussi entre pays'),
+          Wrap(spacing: 8, children: [
+            for (final city in const ['Lomé', 'Lagos', 'Niamey'])
+              ActionChip(
+                avatar: WamiIcon(WamiIcons.globe, size: 15, color: c.ink),
+                label: Text(city),
+                shape: const StadiumBorder(),
+                onPressed: () => setState(() => _to = city),
+              ),
+          ]),
+          const SizedBox(height: 18),
+          const SectionTitle('Récents'),
+          WamiCard(
+            onTap: () {
+              setState(() {
+                _from = 'Cotonou';
+                _to = 'Parakou';
+              });
+              _show();
+            },
+            child: Row(children: [
+              const WamiIcon(WamiIcons.bus, size: 26, color: WamiColors.orange),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Cotonou → Parakou', style: TextStyle(fontWeight: FontWeight.w800, color: c.ink)),
+                  Text('Dès 8 000 F · environ 8 h de route', style: TextStyle(fontSize: 12.5, color: c.muted)),
+                ]),
+              ),
+              WamiIcon(WamiIcons.chev, size: 16, color: c.muted),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          Text('Trajets, places et billets fournis par Bus Bénin.', style: TextStyle(fontSize: 12.5, color: c.muted)),
+          const SizedBox(height: 90),
         ],
       ),
+      bottom: WamiButton(label: 'Voir les départs', onPressed: _show),
+    );
+  }
+}
+
+class _City extends StatelessWidget {
+  const _City({required this.label, required this.value, required this.onTap});
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.wami;
+    return InkWell(
+      onTap: onTap,
+      child: Row(children: [
+        SizedBox(width: 64, child: Text(label, style: TextStyle(fontSize: 12.5, color: c.muted))),
+        Expanded(child: Text(value, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: c.ink))),
+      ]),
     );
   }
 }
