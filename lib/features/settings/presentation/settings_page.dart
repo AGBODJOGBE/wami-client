@@ -14,10 +14,13 @@ import '../../../core/theme/theme_cubit.dart';
 import '../../../core/theme/wami_colors.dart';
 import '../../../core/theme/wami_text.dart';
 
-/// Réglages — partie Affichage (le reste arrive au lot 7), plus les outils
-/// de développement quand `WAMI_DEV_TOOLS` est actif.
+/// 10.5 Réglages : apparence, confidentialité (profil public, « Ils y sont
+/// allés », invitations), notifications, compte, aide et sécurité. Outils de
+/// développement quand `WAMI_DEV_TOOLS` est actif.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
+
+  static const _inviters = 'Abonnés que je suis aussi';
 
   @override
   Widget build(BuildContext context) {
@@ -28,22 +31,42 @@ class SettingsPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: c.bg,
-      appBar: AppBar(leading: const WamiBackButton(), title: const Text('Réglages')),
+      appBar: AppBar(leading: const WamiBackButton(), title: const Text('Réglages'), backgroundColor: c.bg, surfaceTintColor: Colors.transparent),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          _Section(title: 'Affichage', children: [
+          _Section(title: 'Apparence', children: [
             WamiSegmented<DisplayMode>(
               values: DisplayMode.values,
-              labels: const ['Clair', 'Sombre', 'Automatique'],
+              labels: const ['Clair', 'Sombre', 'Auto'],
               selected: theme.state.mode,
               onChanged: theme.setMode,
             ),
             const SizedBox(height: 8),
-            Text('Automatique : sombre de 18 h 30 à 6 h 30.', style: WamiText.footnote.copyWith(color: c.muted)),
+            Text('Auto : sombre de 18 h 30 à 6 h 30.', style: WamiText.footnote.copyWith(color: c.muted)),
+          ]),
+          _Section(title: 'Confidentialité', children: [
+            const _Toggle('Profil public', true, detail: 'Tout le monde voit tes sorties publiques'),
+            const _Toggle('Apparaître dans « Ils y sont allés »', true, detail: 'Sur les pages des lieux, pour tes abonnés'),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Qui peut m’inviter'),
+              subtitle: Text(_inviters),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showWamiActionSheet<String>(context, title: 'Qui peut m’inviter', actions: const [
+                WamiDialogAction(label: 'Abonnés que je suis aussi', value: 'mutual', isDefault: true),
+                WamiDialogAction(label: 'Tous mes abonnés', value: 'followers'),
+                WamiDialogAction(label: 'Personne', value: 'none'),
+              ]).then((v) {
+                if (v != null && context.mounted) showWamiToast(context, 'Préférence enregistrée');
+              }),
+            ),
+            const _Toggle('Les inconnus peuvent m’écrire (en demande)', true),
+            const _Toggle('Retrouver mes amis avec mes contacts', false),
           ]),
           if (session.state.isSignedIn)
             _Section(title: 'Compte', children: [
+              ListTile(contentPadding: EdgeInsets.zero, title: const Text('Numéro'), trailing: Text('+229 01 97 •• •• 38', style: TextStyle(color: c.muted))),
               _Link('Vérifier mon profil', () => context.push('/verification')),
               _Link('Portefeuille et points', () => context.push('/portefeuille')),
               _Link('Mes activités', () => context.go('/activites')),
@@ -53,18 +76,18 @@ class SettingsPage extends StatelessWidget {
             _Toggle('Événements de mes envies', true),
             _Toggle('Promotions', false),
           ]),
-          const _Section(title: 'Confidentialité', children: [
-            _Toggle('Profil public', true),
-            _Toggle('Apparaître dans « Ils y sont allés » sur les pages des lieux', true),
-            _Toggle('Les inconnus peuvent m’écrire (en demande)', true),
-            _Toggle('Retrouver mes amis via mes contacts', false),
-          ]),
           const _Section(title: 'Données mobiles', children: [
             _Toggle('Vidéos en Wi-Fi seulement', true),
             _Toggle('Photos en qualité réduite', false),
           ]),
           _Section(title: 'Aide', children: [
-            _Link('Aide et sécurité', () => context.push('/aide')),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Aide et sécurité'),
+              subtitle: const Text('Urgence, signaler, contacts de confiance'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/aide'),
+            ),
             _Link('Conditions d’utilisation', () => showWamiToast(context, 'Texte fourni par le juriste (à venir)')),
             _Link('Politique de confidentialité (APDP)', () => showWamiToast(context, 'Texte fourni par le juriste (à venir)')),
           ]),
@@ -107,7 +130,7 @@ class SettingsPage extends StatelessWidget {
                   final ok = await showWamiAlert<bool>(
                     context,
                     title: 'Se déconnecter ?',
-                    message: 'Vous pourrez revenir avec votre numéro.',
+                    message: 'Tu pourras revenir avec ton numéro.',
                     actions: const [
                       WamiDialogAction(label: 'Annuler', value: false),
                       WamiDialogAction(label: 'Se déconnecter', value: true, isDestructive: true),
@@ -126,8 +149,8 @@ class SettingsPage extends StatelessWidget {
                 onTap: () async {
                   final ok = await showWamiAlert<bool>(
                     context,
-                    title: 'Supprimer votre compte ?',
-                    message: 'Vos publications et votre profil disparaissent sous 30 jours. Vous pouvez annuler en vous reconnectant avant.',
+                    title: 'Supprimer ton compte ?',
+                    message: 'Tes publications et ton profil disparaissent sous 30 jours. Tu peux annuler en te reconnectant avant.',
                     actions: const [
                       WamiDialogAction(label: 'Annuler', value: false, isDefault: true),
                       WamiDialogAction(label: 'Supprimer', value: true, isDestructive: true),
@@ -160,9 +183,10 @@ class _Link extends StatelessWidget {
 /// Interrupteur du système (iOS ou Material). Démo : état local ; à
 /// enregistrer côté serveur (préférences de notification et de confidentialité).
 class _Toggle extends StatefulWidget {
-  const _Toggle(this.label, this.initial);
+  const _Toggle(this.label, this.initial, {this.detail});
   final String label;
   final bool initial;
+  final String? detail;
 
   @override
   State<_Toggle> createState() => _ToggleState();
@@ -176,6 +200,7 @@ class _ToggleState extends State<_Toggle> {
     return SwitchListTile.adaptive(
       contentPadding: EdgeInsets.zero,
       title: Text(widget.label),
+      subtitle: widget.detail == null ? null : Text(widget.detail!),
       value: _on,
       activeTrackColor: WamiColors.orange,
       onChanged: (v) => setState(() => _on = v),
