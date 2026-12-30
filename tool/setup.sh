@@ -12,6 +12,9 @@ fi
 
 cp platform/android/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
 
+# Écran de démarrage WAMI (remplace le logo Flutter) : couleurs, W vectoriel, thèmes.
+cp -R platform/android/res/. android/app/src/main/res/
+
 # Android : minSdk au moins 23 (flutter_secure_storage), sans jamais l'abaisser.
 if [ -f android/app/build.gradle.kts ]; then
   sed -i.bak -E 's/minSdk = flutter\.minSdkVersion/minSdk = maxOf(23, flutter.minSdkVersion)/' android/app/build.gradle.kts && rm -f android/app/build.gradle.kts.bak

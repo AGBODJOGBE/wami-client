@@ -17,13 +17,12 @@ import 'presentation/ride_page.dart';
 import 'presentation/share_page.dart';
 import 'presentation/split_fare_page.dart';
 
+/// Onglet central « Partir » : 5e branche de la coquille (barre visible).
+GoRoute partirTabRoute() => GoRoute(path: '/partir', builder: (context, state) => const MovePage());
+
 /// Écrans ouverts par-dessus les onglets. Les écrans qui ont besoin d'un
 /// objet (course, paiement) reviennent au Fil s'il manque (relance de l'app).
 List<RouteBase> mobilityRoutes() => [
-      GoRoute(
-        path: '/partir',
-        pageBuilder: (context, state) => MaterialPage<void>(key: state.pageKey, fullscreenDialog: true, child: const MovePage()),
-      ),
       // Ancien nom (v2) : les liens déjà partagés restent valables.
       GoRoute(path: '/bouger', redirect: (context, state) => '/partir'),
       GoRoute(path: '/y-aller/:placeId', builder: (context, state) => GoPage(placeId: state.pathParameters['placeId']!)),

@@ -52,6 +52,10 @@ abstract final class IntroTimeline {
 
   /// Position sur le W pour un avancement [f].
   static Offset positionAt(double f) {
+    // Aux deux bouts, le point exact : l'interpolation laisserait un reste
+    // d'arrondi et la moto ne se poserait pas pile sur le logo.
+    if (f <= 0) return points.first;
+    if (f >= 1) return points.last;
     final d = f * length;
     var acc = 0.0;
     for (var i = 0; i < _lengths.length; i++) {

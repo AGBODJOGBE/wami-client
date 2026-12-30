@@ -11,6 +11,7 @@ import '../../../core/widgets/scene_image.dart';
 import '../../../core/widgets/wami_icon.dart';
 import '../../../core/widgets/wami_page.dart';
 import '../../../shared/data/fake_catalog.dart';
+import '../../../shared/domain/entities.dart';
 
 /// 6.3 Page d'établissement (maquis, restaurant, hôtel) : suivre, menu,
 /// réserver, publications des clients. Gérée depuis WAMI Business.

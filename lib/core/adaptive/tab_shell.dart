@@ -37,6 +37,9 @@ class WamiTabShell extends StatefulWidget {
     WamiTab('Moi', WamiIcons.user),
   ];
 
+  /// Branche de l'onglet central « Partir » (après les quatre onglets).
+  static const moveBranch = 4;
+
   @override
   State<WamiTabShell> createState() => _WamiTabShellState();
 }
@@ -46,6 +49,7 @@ class _WamiTabShellState extends State<WamiTabShell> {
 
   bool _onScroll(UserScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    if (widget.shell.currentIndex == WamiTabShell.moveBranch) return false;
     final down = n.direction == ScrollDirection.reverse;
     final up = n.direction == ScrollDirection.forward;
     final atTop = n.metrics.pixels <= n.metrics.minScrollExtent + 8;
@@ -93,11 +97,13 @@ class _TabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.wami;
     final duration = context.reduceMotion ? Duration.zero : const Duration(milliseconds: 280);
-    final active = WamiTabShell.tabs[current];
+    // Sur Partir, aucun onglet n'est actif : la barre reste entière.
+    final mini = minimized && current < WamiTabShell.tabs.length;
+    final active = WamiTabShell.tabs[mini ? current : 0];
 
     Widget item(int i) => Expanded(child: _TabItem(tab: WamiTabShell.tabs[i], selected: i == current, onTap: () => onSelect(i)));
 
-    final bar = minimized
+    final bar = mini
         ? Row(
             key: const ValueKey('mini'),
             mainAxisSize: MainAxisSize.min,
@@ -127,7 +133,18 @@ class _TabBar extends StatelessWidget {
                 children: [
                   item(0),
                   item(1),
-                  Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: _MoveButton(onTap: onMove, size: 56)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    // 68 px avec « Partir » : dépasse la barre vers le haut, comme sur la maquette.
+                    child: SizedBox(
+                      width: 68,
+                      height: 56,
+                      child: OverflowBox(
+                        maxHeight: 68,
+                        child: Transform.translate(offset: const Offset(0, -8), child: _MoveButton(onTap: onMove, size: 68, label: true)),
+                      ),
+                    ),
+                  ),
                   item(2),
                   item(3),
                 ],
@@ -135,8 +152,11 @@ class _TabBar extends StatelessWidget {
             ),
           );
 
+    // heightFactor : 1 → l'Align prend la hauteur de la barre, pas tout l'écran
+    // (sinon, dans bottomNavigationBar, la barre se retrouve au milieu).
     return Align(
-      alignment: minimized ? Alignment.centerLeft : Alignment.center,
+      heightFactor: 1,
+      alignment: mini ? Alignment.centerLeft : Alignment.center,
       child: AnimatedSwitcher(
         duration: duration,
         switchInCurve: Curves.easeOutCubic,
@@ -184,9 +204,12 @@ class _TabItem extends StatelessWidget {
 }
 
 class _MoveButton extends StatelessWidget {
-  const _MoveButton({required this.onTap, required this.size});
+  const _MoveButton({required this.onTap, required this.size, this.label = false});
   final VoidCallback onTap;
   final double size;
+
+  /// Écrit « Partir » sous la flèche.
+  final bool label;
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +227,21 @@ class _MoveButton extends StatelessWidget {
             WamiHaptics.confirm(context);
             onTap();
           },
-          child: SizedBox.square(dimension: size, child: const Center(child: WamiIcon(WamiIcons.go, size: 26, strokeWidth: 2.2, color: WamiColors.nuit))),
+          child: SizedBox.square(
+            dimension: size,
+            child: Center(
+              child: label
+                  ? const Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        WamiIcon(WamiIcons.go, size: 22, strokeWidth: 2.2, color: WamiColors.nuit),
+                        SizedBox(height: 1),
+                        Text('Partir', style: TextStyle(fontSize: 11, height: 1.1, fontWeight: FontWeight.w800, color: WamiColors.nuit)),
+                      ],
+                    )
+                  : const WamiIcon(WamiIcons.go, size: 26, strokeWidth: 2.2, color: WamiColors.nuit),
+            ),
+          ),
         ),
       ),
     );
