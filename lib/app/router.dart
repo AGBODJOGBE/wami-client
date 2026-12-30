@@ -118,12 +118,13 @@ GoRouter buildRouter({String? initialLocation}) {
       ...communityRoutes(),
       ...accountRoutes(),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => WamiTabShell(shell: shell, onMove: () => context.push('/partir')),
+        builder: (context, state, shell) => WamiTabShell(shell: shell, onMove: () => shell.goBranch(WamiTabShell.moveBranch)),
         branches: [
           StatefulShellBranch(routes: [feedTabRoute()]),
           StatefulShellBranch(routes: [mapTabRoute()]),
           StatefulShellBranch(routes: [activitiesTabRoute()]),
           StatefulShellBranch(routes: [profileTabRoute()]),
+          StatefulShellBranch(routes: [partirTabRoute()]),
         ],
       ),
     ],

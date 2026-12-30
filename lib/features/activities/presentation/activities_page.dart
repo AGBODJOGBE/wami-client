@@ -100,7 +100,7 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
                   child: EmptyState(
                     text: s.query.isEmpty ? 'Rien ici pour l’instant. Tes courses, commandes, billets et réservations apparaîtront ici.' : 'Aucune activité ne correspond à « ${s.query} ».',
                     action: 'Partir',
-                    onAction: () => context.push('/partir'),
+                    onAction: () => context.go('/partir'),
                   ),
                 )
               else
